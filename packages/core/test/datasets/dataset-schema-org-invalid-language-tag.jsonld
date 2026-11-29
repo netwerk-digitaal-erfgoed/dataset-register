@@ -11,6 +11,6 @@
   "publisher": {
     "@type": "Organization",
     "@id": "https://example.com/publisher",
-    "name": { "@value": "Koninklijke Bibliotheek", "@language": "nederlands" }
+    "name": { "@value": "Koninklijke Bibliotheek", "@language": "dutch" }
   }
 }
