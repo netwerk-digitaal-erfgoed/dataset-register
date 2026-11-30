@@ -326,8 +326,8 @@ describe('Validator', () => {
   });
 
   it('warns on a language tag that is not well-formed', async () => {
-    // JSON-LD admits any @language, so `nederlands` (a subtag over 8 characters)
-    // reaches validation; well-formed tags such as nl and en-GB pass.
+    // JSON-LD admits any @language, so `nederlands` (over 8 characters) and `dutch`
+    // (no language subtag is that long) reach validation; nl and en-GB pass.
     const report = (await validate(
       'dataset-schema-org-invalid-language-tag.jsonld',
     )) as Valid;
