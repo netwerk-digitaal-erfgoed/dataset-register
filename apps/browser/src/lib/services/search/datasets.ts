@@ -71,6 +71,7 @@ export interface RawFacets {
   readonly format: ValueFacet;
   readonly class: ValueFacet;
   readonly terminology_source: ValueFacet;
+  readonly vocabulary: ValueFacet;
   readonly status: ValueFacet;
   readonly nde_schema_ap: readonly BooleanBucket[];
   readonly size: { readonly buckets: readonly RangeBucket[] };
@@ -112,6 +113,7 @@ interface DatasetWhere {
   format?: { in: readonly string[] };
   class?: { in: readonly string[] };
   terminology_source?: { in: readonly string[] };
+  vocabulary?: { in: readonly string[] };
   catalog?: { in: readonly string[] };
   size?: { min?: number; max?: number };
   // Boolean checks take an `is` filter: set only when the check is selected, so
@@ -204,6 +206,9 @@ export function buildWhere(request: SearchRequest): DatasetWhere {
   if (request.terminologySource.length > 0) {
     where.terminology_source = { in: request.terminologySource };
   }
+  if (request.vocabulary.length > 0) {
+    where.vocabulary = { in: request.vocabulary };
+  }
   if (request.catalog.length > 0) {
     where.catalog = { in: request.catalog };
   }
@@ -280,6 +285,7 @@ export const DATASET_SEARCH_QUERY = `
         format { buckets { value count } }
         class { buckets { value count label { language value } } }
         terminology_source { buckets { value count label { language value } } }
+        vocabulary { buckets { value count } }
         status { buckets { value count } }
         nde_schema_ap { value count }
         size { buckets { count min max } }

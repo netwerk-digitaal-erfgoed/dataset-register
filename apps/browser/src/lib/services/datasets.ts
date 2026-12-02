@@ -90,6 +90,7 @@ export interface SearchRequest {
   format: string[];
   class: string[];
   terminologySource: string[];
+  vocabulary: string[];
   catalog: string[];
   size: {
     min?: number;

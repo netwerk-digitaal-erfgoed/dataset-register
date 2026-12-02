@@ -30,6 +30,7 @@ export async function GET({ url, fetch }: RequestEvent) {
       'terminologySource',
       url.searchParams,
     ),
+    vocabulary: decodeDiscreteParam('vocabulary', url.searchParams),
     catalog: decodeDiscreteParam('catalog', url.searchParams),
     size: decodeRangeParam('size', url.searchParams),
     status: decodeDiscreteParam('status', url.searchParams),
@@ -145,6 +146,12 @@ function buildFeedDescription(
   if (searchRequest.terminologySource.length > 0) {
     parts.push(
       `${m.rss_filter_terminology_sources()}: ${searchRequest.terminologySource.length}`,
+    );
+  }
+
+  if (searchRequest.vocabulary.length > 0) {
+    parts.push(
+      `${m.rss_filter_vocabularies()}: ${searchRequest.vocabulary.length}`,
     );
   }
 

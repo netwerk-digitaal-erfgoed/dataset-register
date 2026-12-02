@@ -1,4 +1,8 @@
 import { shrink } from '@zazuko/prefixes';
+import {
+  VOCABULARY_NAMES,
+  HERITAGE_PREFIXES,
+} from '@dataset-register/core/search';
 
 export { stripIanaPrefix } from '@dataset-register/core/search';
 
@@ -7,16 +11,19 @@ export { stripIanaPrefix } from '@dataset-register/core/search';
  * Falls back to the original URI if no prefix is found.
  */
 export function shortenUri(uri: string): string {
-  const shortened = shrink(uri, {
-    aat: 'http://vocab.getty.edu/aat/',
-    edm: 'http://www.europeana.eu/schemas/edm/',
-    omekas: 'http://omeka.org/s/vocabs/o#',
-    ore: 'https://openarchives.org/ore/terms/',
-    pico: 'https://personsincontext.org/model#',
-    pnv: 'https://w3id.org/pnv#',
-    schema: 'https://schema.org/',
-  });
+  const shortened = shrink(uri, { ...HERITAGE_PREFIXES });
   return shortened || uri;
+}
+
+/**
+ * A vocabulary’s display name from its namespace IRI: its name if the register
+ * knows one, else its prefix (`bibo`), else the namespace itself.
+ */
+export function vocabularyName(namespace: string): string {
+  return (
+    VOCABULARY_NAMES[namespace] ??
+    (shrink(namespace, { ...HERITAGE_PREFIXES }) || namespace).replace(/:$/, '')
+  );
 }
 
 /**

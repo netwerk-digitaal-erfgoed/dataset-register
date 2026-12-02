@@ -1,5 +1,5 @@
 import { getLocalizedValue } from '$lib/utils/i18n';
-import { shortenUri } from '$lib/utils/prefix';
+import { shortenUri, vocabularyName } from '$lib/utils/prefix';
 import * as m from '$lib/paraglide/messages';
 import {
   CHECK_SCHEMA_AP_NDE,
@@ -84,6 +84,7 @@ export type FacetKey =
   | 'format'
   | 'class'
   | 'terminologySource'
+  | 'vocabulary'
   | 'status'
   | 'checks'
   | 'catalog'
@@ -94,6 +95,7 @@ export type Facets = {
   format: CountedFacetValue[];
   class: CountedFacetValue[];
   terminologySource: CountedFacetValue[];
+  vocabulary: CountedFacetValue[];
   status: CountedFacetValue[];
   checks: CountedFacetValue[];
   size: Histogram;
@@ -115,6 +117,13 @@ export function mapFacets(facets: RawFacets): Facets {
     format: mapValueBuckets(facets.format.buckets),
     class: mapValueBuckets(facets.class.buckets),
     terminologySource: mapValueBuckets(facets.terminology_source.buckets),
+    // The API returns vocabularies as bare namespace IRIs; name them here.
+    vocabulary: mapValueBuckets(facets.vocabulary.buckets).map(
+      (vocabulary) => ({
+        ...vocabulary,
+        label: { '': vocabularyName(vocabulary.value) },
+      }),
+    ),
     // The status facet lists only the non-default states (invalid, gone);
     // `valid` is the implicit default and is never a toggle.
     status: mapValueBuckets(
@@ -134,6 +143,7 @@ export function emptyFacets(): Facets {
     format: [],
     class: [],
     terminologySource: [],
+    vocabulary: [],
     status: [],
     checks: [],
     size: { range: SIZE_RANGE_FALLBACK, bins: [] },
