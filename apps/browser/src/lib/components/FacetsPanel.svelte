@@ -39,6 +39,7 @@
       values={facets?.publisher ?? []}
       title={m.facets_publisher()}
       explanation={m.publisher_explanation()}
+      open
       onChange={(values) => onChange('publisher', values)}
     />
   {/if}
@@ -48,6 +49,7 @@
       values={facets?.format ?? []}
       title={m.facets_format()}
       explanation={m.format_explanation()}
+      open
       onChange={(values) => onChange('format', values)}
     />
   {/if}
