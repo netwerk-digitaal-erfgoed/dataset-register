@@ -30,7 +30,11 @@
     localizeHref,
   } from '$lib/utils/i18n.js';
   import { getLicenseName } from '$lib/utils/license.js';
-  import { shortenUri, languageCode } from '$lib/utils/prefix.js';
+  import {
+    shortenUri,
+    languageCode,
+    vocabularyName,
+  } from '$lib/utils/prefix.js';
   import { getMediaTypeLabel } from '$lib/utils/media-type.js';
   import { datasetDetailHref, datasetQueryHref } from '$lib/url';
   import { encodeUrlParam } from '$lib/utils/url-param.js';
@@ -2004,11 +2008,12 @@
                   </svg>
                   <a
                     href={vocab}
+                    title={vocab}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="text-blue-600 hover:underline dark:text-blue-400 break-all"
+                    class="text-blue-600 hover:underline dark:text-blue-400 break-words"
                   >
-                    {vocab}
+                    {vocabularyName(vocab)}
                     <span class="sr-only"> ({m.opens_in_new_tab()})</span>
                   </a>
                 </li>
