@@ -39,6 +39,7 @@
       values={facets?.publisher ?? []}
       title={m.facets_publisher()}
       explanation={m.publisher_explanation()}
+      open
       onChange={(values) => onChange('publisher', values)}
     />
   {/if}

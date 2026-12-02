@@ -3,7 +3,7 @@
   import * as m from '$lib/paraglide/messages';
   import { getLocale } from '$lib/paraglide/runtime';
   import { onMount } from 'svelte';
-  import FacetHelper from './FacetHelper.svelte';
+  import FacetSection from './FacetSection.svelte';
 
   // Dynamically import to avoid SSR issues
   type RangeSliderComponent = typeof import('svelte-range-slider-pips').default;
@@ -135,16 +135,7 @@
   }
 </script>
 
-<div class="mb-6">
-  <h2
-    class="relative text-base font-semibold text-gray-900 dark:text-gray-100 mb-3 tracking-tight flex items-center"
-  >
-    {m.facets_size()}
-    {#if explanation}
-      <FacetHelper {explanation} />
-    {/if}
-  </h2>
-
+<FacetSection title={m.facets_size()} {explanation} active={isActive}>
   <div class="space-y-4" class:active={isActive}>
     <!-- Histogram -->
     {#if histogram.bins.length > 0}
@@ -207,7 +198,7 @@
       >
     </div>
   </div>
-</div>
+</FacetSection>
 
 <style>
   /* Inactive state: neutral gray */
