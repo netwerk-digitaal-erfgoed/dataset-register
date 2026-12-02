@@ -17,6 +17,7 @@
       format: SelectedFacetValue[];
       class: SelectedFacetValue[];
       terminologySource: SelectedFacetValue[];
+      vocabulary: SelectedFacetValue[];
       catalog: SelectedFacetValue[];
       checks: SelectedFacetValue[];
       size: {
@@ -61,6 +62,10 @@
     })),
     ...selectedValues.terminologySource.map((facet: SelectedFacetValue) => ({
       type: 'terminologySource' as FacetKey,
+      facet,
+    })),
+    ...selectedValues.vocabulary.map((facet: SelectedFacetValue) => ({
+      type: 'vocabulary' as FacetKey,
       facet,
     })),
     ...selectedValues.catalog.map((facet: SelectedFacetValue) => ({

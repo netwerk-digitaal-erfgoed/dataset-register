@@ -35,6 +35,12 @@ function rawFacets(): RawFacets {
         },
       ],
     },
+    vocabulary: {
+      buckets: [
+        { value: 'https://schema.org/', count: 9 },
+        { value: 'http://purl.org/ontology/bibo/', count: 1 },
+      ],
+    },
     status: {
       buckets: [
         { value: 'valid', count: 100 },
@@ -71,6 +77,19 @@ describe('mapFacets', () => {
         value: 'https://example.org/org',
         count: 5,
         label: { nl: 'Voorbeeld' },
+      },
+    ]);
+  });
+
+  it('names the vocabulary facet’s namespaces', () => {
+    const facets = mapFacets(rawFacets());
+
+    expect(facets.vocabulary).toEqual([
+      { value: 'https://schema.org/', count: 9, label: { '': 'Schema.org' } },
+      {
+        value: 'http://purl.org/ontology/bibo/',
+        count: 1,
+        label: { '': 'bibo' },
       },
     ]);
   });

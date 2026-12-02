@@ -39,6 +39,7 @@ describe('search GraphQL contract', () => {
       format: ['f'],
       class: ['c'],
       terminologySource: ['t'],
+      vocabulary: ['v'],
       catalog: ['cat'],
       size: { min: 1, max: 2 },
       status: ['valid'],

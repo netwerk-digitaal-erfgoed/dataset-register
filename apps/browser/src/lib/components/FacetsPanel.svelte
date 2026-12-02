@@ -16,6 +16,7 @@
       format: string[];
       class: string[];
       terminologySource: string[];
+      vocabulary: string[];
       size: { min?: number; max?: number };
       status: string[];
       checks: string[];
@@ -68,6 +69,15 @@
       title={m.facets_terminology_source()}
       explanation={m.terminology_source_explanation()}
       onChange={(values) => onChange('terminologySource', values)}
+    />
+  {/if}
+  {#if (facets?.vocabulary ?? []).length > 0 || selectedValues.vocabulary.length > 0}
+    <SearchFacet
+      selectedValues={selectedValues.vocabulary}
+      values={facets?.vocabulary ?? []}
+      title={m.facets_vocabulary()}
+      explanation={m.vocabulary_explanation()}
+      onChange={(values) => onChange('vocabulary', values)}
     />
   {/if}
   {#if (facets?.checks ?? []).length > 0 || selectedValues.checks.length > 0}

@@ -38,6 +38,7 @@
   import type { SelectedFacetValue } from '$lib/services/facets';
   import { decodeDiscreteParam, decodeRangeParam } from '$lib/url';
   import { localizeHref } from '$lib/utils/i18n';
+  import { vocabularyName } from '$lib/utils/prefix';
 
   // Derive searchRequest from URL, which is the single source of truth.
   let searchRequest: SearchRequest = $derived({
@@ -46,6 +47,7 @@
     format: decodeDiscreteParam('format'),
     class: decodeDiscreteParam('class'),
     terminologySource: decodeDiscreteParam('terminologySource'),
+    vocabulary: decodeDiscreteParam('vocabulary'),
     catalog: decodeDiscreteParam('catalog'),
     size: decodeRangeParam('size'),
     status: decodeDiscreteParam('status'),
@@ -71,6 +73,7 @@
         format: decodeDiscreteParam('format'),
         class: decodeDiscreteParam('class'),
         terminologySource: decodeDiscreteParam('terminologySource'),
+        vocabulary: decodeDiscreteParam('vocabulary'),
         catalog: decodeDiscreteParam('catalog'),
         size: decodeRangeParam('size'),
         status: decodeDiscreteParam('status'),
@@ -120,6 +123,7 @@
     format: SelectedFacetValue[];
     class: SelectedFacetValue[];
     terminologySource: SelectedFacetValue[];
+    vocabulary: SelectedFacetValue[];
     catalog: SelectedFacetValue[];
     checks: SelectedFacetValue[];
     size: { min?: number; max?: number };
@@ -156,6 +160,11 @@
         label: facet?.label || { '': value },
       };
     }),
+    // Vocabularies are named in the browser, so the chip needs no facet lookup.
+    vocabulary: searchRequest.vocabulary.map((value) => ({
+      value,
+      label: { '': vocabularyName(value) },
+    })),
     // Catalogs have no facet counts (filter-only) and no titles, so the chip
     // falls back to the shortened catalog IRI.
     catalog: searchRequest.catalog.map((value) => ({ value })),
@@ -274,6 +283,12 @@
       );
     } else {
       url.searchParams.delete('terminologySource');
+    }
+
+    if (params.vocabulary && params.vocabulary.length > 0) {
+      url.searchParams.set('vocabulary', params.vocabulary.join(','));
+    } else {
+      url.searchParams.delete('vocabulary');
     }
 
     if (params.catalog && params.catalog.length > 0) {
@@ -484,6 +499,11 @@
             (s) => s !== value,
           );
           updateURL(searchRequest, { terminologySource: newSources });
+        } else if (type === 'vocabulary') {
+          const newVocabularies = searchRequest.vocabulary.filter(
+            (vocabulary) => vocabulary !== value,
+          );
+          updateURL(searchRequest, { vocabulary: newVocabularies });
         } else if (type === 'catalog') {
           const newCatalogs = searchRequest.catalog.filter((c) => c !== value);
           updateURL(searchRequest, { catalog: newCatalogs });
@@ -509,6 +529,7 @@
           format: searchRequest.format,
           class: searchRequest.class,
           terminologySource: searchRequest.terminologySource,
+          vocabulary: searchRequest.vocabulary,
           size: searchRequest.size,
           status: searchRequest.status,
           checks: searchRequest.checks,
@@ -687,6 +708,7 @@
         format: searchRequest.format,
         class: searchRequest.class,
         terminologySource: searchRequest.terminologySource,
+        vocabulary: searchRequest.vocabulary,
         size: searchRequest.size,
         status: searchRequest.status,
         checks: searchRequest.checks,
@@ -715,6 +737,7 @@
           format: [],
           class: [],
           terminologySource: [],
+          vocabulary: [],
           catalog: [],
           size: { min: undefined, max: undefined },
           status: [],
