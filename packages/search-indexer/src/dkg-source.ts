@@ -20,11 +20,11 @@ const METRIC = 'https://def.nde.nl/metric#';
 const IIIF_PRESENTATION_API = 'http://iiif.io/api/presentation/';
 
 /**
- * Reads facet enrichment (class partitions, terminology sources, size) for every
- * dataset from the Dataset Knowledge Graph store as frameable RDF. Decoupled
- * from the register read: the rebuild merges this into the same per-dataset
- * subgraph by dataset IRI, so register correctness never depends on DKG
- * availability.
+ * Reads facet enrichment (class partitions, terminology sources, vocabularies,
+ * size) for every dataset from the Dataset Knowledge Graph store as frameable
+ * RDF. Decoupled from the register read: the rebuild merges this into the
+ * same per-dataset subgraph by dataset IRI, so register correctness never
+ * depends on DKG availability.
  */
 export class DkgSource {
   constructor(private readonly client: SparqlClient) {}
@@ -48,6 +48,7 @@ export class DkgSource {
       CONSTRUCT {
         ?dataset ${ir('class_iri')} ?class ;
           ${ir('terminology_source')} ?terminologySource ;
+          ${ir('vocabulary_iri')} ?vocabulary ;
           ${ir('size')} ?size ;
           ${ir('iiif_entities')} ?iiifEntities ;
           ${ir('manifests_sampled')} ?manifestsSampled ;
@@ -60,6 +61,7 @@ export class DkgSource {
       } WHERE {
         { ?dataset void:classPartition/void:class ?class }
         UNION { [] a void:Linkset ; void:subjectsTarget ?dataset ; void:objectsTarget ?terminologySource }
+        UNION { ?dataset void:vocabulary ?vocabulary }
         UNION { ?dataset void:triples ?size }
         UNION {
           ?dataset void:subset ?iiifSubset .

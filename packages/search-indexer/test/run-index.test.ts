@@ -146,6 +146,7 @@ function insertQuery(seed: Seed): string {
 
 const PERSON_CLASS = 'http://schema.org/Person';
 const AAT = 'https://vocab.getty.edu/aat/';
+const CIDOC_CRM = 'http://www.cidoc-crm.org/cidoc-crm/';
 
 /** Seed the DKG store with void enrichment for a dataset, keyed by its IRI. */
 function dkgInsertQuery(slug: string, classes: readonly string[]): string {
@@ -246,7 +247,8 @@ describe('runIndex acceptance (QLever + Typesense)', () => {
     );
     await dkgSparql.update(`INSERT DATA {
       <${base('mohlmann')}> a <http://rdfs.org/ns/void#Dataset> ;
-        <http://rdfs.org/ns/void#triples> 12345 .
+        <http://rdfs.org/ns/void#triples> 12345 ;
+        <http://rdfs.org/ns/void#vocabulary> <${CIDOC_CRM}>, <http://schema.org/> .
       <${base('mohlmann')}/linkset/aat> a <http://rdfs.org/ns/void#Linkset> ;
         <http://rdfs.org/ns/void#subjectsTarget> <${base('mohlmann')}> ;
         <http://rdfs.org/ns/void#objectsTarget> <${AAT}> .
@@ -459,6 +461,16 @@ describe('runIndex acceptance (QLever + Typesense)', () => {
       .documents(base('mohlmann'))
       .retrieve()) as Record<string, unknown>;
     expect(document.terminology_source).toEqual([AAT]);
+  });
+
+  it('enriches a document with the DKG vocabularies, normalized', async () => {
+    const document = (await client
+      .collections(SEARCH_COLLECTION_ALIAS)
+      .documents(base('mohlmann'))
+      .retrieve()) as Record<string, unknown>;
+    expect(document.vocabulary).toEqual(
+      expect.arrayContaining([CIDOC_CRM, 'https://schema.org/']),
+    );
   });
 
   it('pairs each publisher and terminology source with its label, so a facet query can match it', async () => {

@@ -193,6 +193,12 @@ type DatasetFacets {
     """
     query: String
   ): IRIFacet!
+  vocabulary(
+    """
+    At most this many buckets, between 1 and 100: the values with the highest counts. A larger limit returns a superset of a smaller one; there is no next page. Omit it for the deployment’s default.
+    """
+    limit: Int
+  ): IRIFacet!
   language(
     """
     At most this many buckets, between 1 and 100: the values with the highest counts. A larger limit returns a superset of a smaller one; there is no next page. Omit it for the deployment’s default.
@@ -312,6 +318,7 @@ input DatasetWhere {
   catalog: IRIFilter
   class: IRIFilter
   terminology_source: TerminologySourceFilter
+  vocabulary: IRIFilter
   format: KeywordFilter
   size: IntRange
   status: KeywordFilter
@@ -377,6 +384,7 @@ input DatasetCriterion @oneOf {
   catalog: IRIFilter
   class: IRIFilter
   terminology_source: TerminologySourceFilter
+  vocabulary: IRIFilter
   format: KeywordFilter
   size: IntRange
   status: KeywordFilter
