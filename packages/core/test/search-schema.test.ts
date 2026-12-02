@@ -134,6 +134,30 @@ describe('dataset search schema projection', () => {
     ]);
   });
 
+  it('projects the vocabularies, without RDF and RDFS and with one Schema.org', async () => {
+    const documents = await project(`${PREFIXES}
+      <http://example.org/ds1> a dcat:Dataset ;
+        ir:vocabulary_iri
+          <http://www.w3.org/1999/02/22-rdf-syntax-ns#>,
+          <http://www.w3.org/2000/01/rdf-schema#>,
+          <http://schema.org/>,
+          <https://schema.org/>,
+          <http://www.cidoc-crm.org/cidoc-crm/> .
+      <http://example.org/ds2> a dcat:Dataset ;
+        ir:vocabulary_iri <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+    `);
+    const byId = (id: string) =>
+      documents.find((document) => document.id === id)!;
+
+    // RDF and RDFS are in nearly every dataset, so they would filter nothing;
+    // Schema.org’s http and https namespaces count as one vocabulary.
+    expect(byId('http://example.org/ds1').vocabulary).toEqual([
+      'https://schema.org/',
+      'http://www.cidoc-crm.org/cidoc-crm/',
+    ]);
+    expect(byId('http://example.org/ds2').vocabulary).toEqual([]);
+  });
+
   it('projects language, normalized format, date, and size', async () => {
     const [document] = await project(`${PREFIXES}
       @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .

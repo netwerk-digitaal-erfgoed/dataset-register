@@ -11,6 +11,7 @@
 import { defineSearchType, type ProjectedNode } from '@lde/search';
 import { stripIanaPrefix } from './media-types.ts';
 import { deriveClassGroups } from './class-groups.ts';
+import { facetVocabularies } from './vocabularies.ts';
 import {
   isIiifMet,
   isLinkedDataMet,
@@ -196,6 +197,26 @@ const dataset = defineSearchType({
       filterable: true,
       output: true,
       ref: { strategy: 'lookup', target: 'TerminologySource' },
+    },
+    {
+      // The vocabulary namespaces the DKG detected in the dataset’s properties.
+      // Internal: `vocabulary` below is the faceted field.
+      name: 'vocabulary_iri',
+      kind: 'reference',
+      path: '<http://rdfs.org/ns/void#vocabulary>',
+      array: true,
+    },
+    {
+      // The vocabularies a dataset uses, as namespace IRIs, minus those too
+      // common to filter on. No label collection behind it: the browser names
+      // the vocabularies itself.
+      name: 'vocabulary',
+      kind: 'reference',
+      array: true,
+      facetable: true,
+      filterable: true,
+      derive: (document) =>
+        facetVocabularies(valuesOf(document, 'vocabulary_iri')),
     },
     {
       name: 'language',
@@ -499,4 +520,3 @@ export const SEARCH_TYPES = [
   rdfClass,
   terminologySource,
 ] as const;
-
