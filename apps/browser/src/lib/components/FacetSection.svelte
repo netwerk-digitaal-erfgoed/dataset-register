@@ -30,7 +30,7 @@
   const contentId = $props.id();
 </script>
 
-<div class="mb-4 border-b border-gray-200 dark:border-gray-700 pb-4">
+<div class="mb-6">
   <h2
     class="relative text-base font-semibold text-gray-900 dark:text-gray-100 tracking-tight flex items-center"
   >
