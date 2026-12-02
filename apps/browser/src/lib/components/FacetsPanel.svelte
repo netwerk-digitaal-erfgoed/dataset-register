@@ -49,7 +49,6 @@
       values={facets?.format ?? []}
       title={m.facets_format()}
       explanation={m.format_explanation()}
-      open
       onChange={(values) => onChange('format', values)}
     />
   {/if}
