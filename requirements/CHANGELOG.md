@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.16.2](https://github.com/netwerk-digitaal-erfgoed/dataset-register/compare/requirements-1.16.1...requirements-1.16.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* **requirements:** warn about a language subtag longer than 3 letters ([#2552](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2552)) ([86b3c6b](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/86b3c6bee2f556bf18136953ab328a0825e86305))
+
 ## [1.16.1](https://github.com/netwerk-digitaal-erfgoed/dataset-register/compare/requirements-1.16.0...requirements-1.16.1) (2026-11-13)
 
 

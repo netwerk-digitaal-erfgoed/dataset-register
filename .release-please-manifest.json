@@ -1,5 +1,5 @@
 {
-  "requirements": "1.16.1",
+  "requirements": "1.16.2",
   "apps/browser": "0.3.1",
   "packages/core": "0.3.1"
 }
