@@ -35,12 +35,17 @@ export const HERITAGE_PREFIXES: Readonly<Record<string, string>> = {
 };
 
 /**
- * Display names for the vocabularies the facet offers, by namespace IRI. Covers
- * every vocabulary more than a handful of datasets use; the browser falls back
- * to a vocabulary’s prefix for the rest.
+ * Display names for vocabularies, by namespace IRI, as the facet and a
+ * dataset’s detail page show them. Covers every vocabulary more than a handful
+ * of datasets use; the browser falls back to a vocabulary’s prefix for the rest.
  */
 export const VOCABULARY_NAMES: Readonly<Record<string, string>> = {
   [SCHEMA_ORG]: 'Schema.org',
+  // The facet folds this into https, but a dataset’s own description may not.
+  [SCHEMA_ORG_HTTP]: 'Schema.org',
+  // Not in the facet, but listed on a dataset’s detail page.
+  'http://www.w3.org/1999/02/22-rdf-syntax-ns#': 'RDF',
+  'http://www.w3.org/2000/01/rdf-schema#': 'RDF Schema',
   'http://www.w3.org/ns/prov#': 'PROV-O',
   'http://purl.org/dc/terms/': 'Dublin Core Terms',
   'http://www.cidoc-crm.org/cidoc-crm/': 'CIDOC-CRM',

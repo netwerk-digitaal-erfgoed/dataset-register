@@ -22,6 +22,11 @@ describe('vocabularyName', () => {
     );
   });
 
+  it('names Schema.org by either namespace', () => {
+    expect(vocabularyName('http://schema.org/')).toBe('Schema.org');
+    expect(vocabularyName('https://schema.org/')).toBe('Schema.org');
+  });
+
   it('falls back to the vocabulary’s prefix', () => {
     expect(vocabularyName('http://purl.org/ontology/bibo/')).toBe('bibo');
   });
