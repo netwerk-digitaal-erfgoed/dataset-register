@@ -215,6 +215,11 @@ export async function server(
     let writes = Promise.resolve();
     const send = (message: { event: string; data: unknown }) => {
       writes = writes.then(() => reply.sse.send(message));
+      writes.catch(() => {
+        // Observe a failed write (e.g. the client disconnected) here: while the
+        // probe runs nothing awaits `writes`, and an unobserved rejection takes
+        // the process down. The catch below still sees it via `await writes`.
+      });
       return writes;
     };
 
@@ -254,8 +259,14 @@ export async function server(
       // across the streaming and one-shot paths.
       return validation.state === 'invalid' ? 400 : 200;
     } catch (error) {
-      // validator.validate threw, or a frame write failed (e.g. the client
-      // disconnected). The response is already streaming, so surface the cause
+      if (!reply.sse.isConnected) {
+        // The client hung up: no server failure, and no one left to tell.
+        // Record 499 (client closed request) so it stays out of the 500s.
+        reply.log.info('Client disconnected during streaming validation');
+        return 499;
+      }
+      // validator.validate threw, or a frame write failed. The response is
+      // already streaming, so surface the cause
       // as an error frame instead of a silent close, and report 500 – what the
       // non-streaming path's error handler would have recorded.
       reply.log.error(error, 'Streaming validation failed');
