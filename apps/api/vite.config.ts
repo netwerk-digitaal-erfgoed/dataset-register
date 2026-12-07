@@ -17,10 +17,10 @@ export default defineConfig(() => ({
       provider: 'v8' as const,
       thresholds: {
         autoUpdate: true,
-        lines: 98.21,
+        lines: 98.25,
         functions: 100,
-        branches: 92.2,
-        statements: 98.22,
+        branches: 92.4,
+        statements: 98.26,
       },
     },
   },

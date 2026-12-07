@@ -12,6 +12,7 @@ import {
   type InvalidDataset,
   type Valid,
   type Validator,
+  validationsCounter,
 } from '@dataset-register/core';
 import {
   file,
@@ -454,6 +455,85 @@ describe('Server', () => {
     const error = events.find((event) => event.event === 'error');
     expect(error).toBeDefined();
     expect(JSON.parse(error?.data ?? '{}').statusCode).toEqual(500);
+  });
+
+  it('survives a client that disconnects while validation is still sending progress', async () => {
+    const shacl = await readUrl('../../requirements/shacl.ttl');
+    let clientDisconnected!: () => void;
+    const disconnected = new Promise<void>((resolve) => {
+      clientDisconnected = resolve;
+    });
+    const slowValidator: Validator = {
+      async validate(_input, onProgress) {
+        onProgress?.(0, 2);
+        await disconnected;
+        // The probe keeps reporting progress to a client that is gone.
+        onProgress?.(1, 2);
+        // Stay busy for a macrotask: Node reports a rejection that is still
+        // unobserved by then as unhandled.
+        await new Promise((resolve) => setImmediate(resolve));
+        return { state: 'valid', errors: shacl } as Valid;
+      },
+    };
+    const streamingServer = await server(
+      new MockDatasetStore(),
+      registrationStore,
+      new MockValidationReportStore(),
+      new MockAllowedRegistrationDomainStore(),
+      slowValidator,
+      shacl,
+      '/',
+      { logger: false },
+    );
+    nock('https://example.com/')
+      .get('/abandoned')
+      .reply(200, '<https://example.com/s> <https://example.com/p> "o" .', {
+        'Content-Type': 'text/turtle',
+      });
+    const unhandledRejections: unknown[] = [];
+    const recordUnhandledRejection = (reason: unknown) =>
+      unhandledRejections.push(reason);
+    process.on('unhandledRejection', recordUnhandledRejection);
+    const countValidation = vi.spyOn(validationsCounter, 'add');
+    // A real socket is the only way to close the connection mid-stream.
+    nock.enableNetConnect('127.0.0.1');
+
+    try {
+      const serverSawClose = new Promise<void>((resolve) => {
+        streamingServer.server.on('connection', (socket) =>
+          socket.on('close', () => setImmediate(resolve)),
+        );
+      });
+      const address = await streamingServer.listen({
+        port: 0,
+        host: '127.0.0.1',
+      });
+      const abortController = new AbortController();
+      const response = await fetch(`${address}/datasets/validate`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/ld+json',
+          Accept: 'text/event-stream',
+        },
+        body: JSON.stringify({ '@id': 'https://example.com/abandoned' }),
+        signal: abortController.signal,
+      });
+      // Hang up once the first progress frame arrives.
+      await response.body?.getReader().read();
+      abortController.abort();
+      // Resume progress only once the server has seen the socket close.
+      await serverSawClose;
+      clientDisconnected();
+      await vi.waitFor(() => expect(countValidation).toHaveBeenCalled());
+
+      expect(unhandledRejections).toEqual([]);
+      expect(countValidation).toHaveBeenCalledWith(1, { status: 499 });
+    } finally {
+      process.off('unhandledRejection', recordUnhandledRejection);
+      countValidation.mockRestore();
+      nock.disableNetConnect();
+      await streamingServer.close();
+    }
   });
 
   it('streams a report (not a 4xx) for an invalid dataset over text/event-stream', async () => {
