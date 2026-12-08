@@ -217,6 +217,12 @@ The value MUST be the canonical URI of a license. For example, use `http://creat
         ] ,
         [
             sh:path schema:license ;
+            sh:node nde-dataset:LicenseCreativeCommonsHttpShape ;
+            sh:severity sh:Warning ;
+            sh:message "Gebruik http:// in de Creative Commons-licentie-URI, niet https://"@nl, "Use http:// in the Creative Commons license URI, not https://"@en ;
+        ] ,
+        [
+            sh:path schema:license ;
             sh:node nde-dataset:LicenseNotOpenDefinitionShape ;
             sh:severity sh:Warning ;
             sh:message "Gebruik de Creative Commons-URI zelf, geen opendefinition.org-alias"@nl, "Use the Creative Commons URI directly, not an opendefinition.org alias"@en ;
@@ -627,6 +633,12 @@ nde-dataset:DistributionShape
             sh:node nde-dataset:LicenseCreativeCommonsTrailingSlashShape ;
             sh:severity sh:Warning ;
             sh:message "Eindig de Creative Commons-licentie-URI met een slash"@nl, "End the Creative Commons license URI with a slash"@en ;
+        ] ,
+        [
+            sh:path schema:license ;
+            sh:node nde-dataset:LicenseCreativeCommonsHttpShape ;
+            sh:severity sh:Warning ;
+            sh:message "Gebruik http:// in de Creative Commons-licentie-URI, niet https://"@nl, "Use http:// in the Creative Commons license URI, not https://"@en ;
         ] ,
         [
             sh:path schema:license ;
@@ -1210,14 +1222,18 @@ nde-dataset:SchemaDescriptionPropertyShouldExist a sh:PropertyShape ;
 .
 
 # Reusable constraint shapes for license canonicality, referenced via sh:node
-# from every license property path. Creative Commons IRIs may use http:// or
-# https://; the canonical RDF form is http:// (see
-# https://github.com/creativecommons/cc-legal-tools-app/blob/main/docs/rdf.md#rdf-canonical-url).
+# from every license property path. Creative Commons IRIs are accepted on http://
+# and https://, but the canonical RDF form is http:// (see
+# https://github.com/creativecommons/cc-legal-tools-app/blob/main/docs/rdf.md#rdf-canonical-url),
+# so https:// gets a warning.
 nde-dataset:LicenseCreativeCommonsTrailingSlashShape a sh:NodeShape ;
     sh:or (
         [ sh:not [ sh:pattern "^https?://creativecommons\\.org/" ] ]
         [ sh:pattern "^https?://creativecommons\\.org/.+/$" ]
     ) .
+
+nde-dataset:LicenseCreativeCommonsHttpShape a sh:NodeShape ;
+    sh:not [ sh:pattern "^https://creativecommons\\.org/" ] .
 
 nde-dataset:LicenseNotOpenDefinitionShape a sh:NodeShape ;
     sh:not [ sh:pattern "^https?://www\\.opendefinition\\.org/licenses/" ] .
@@ -1967,6 +1983,12 @@ dcat:DistributionShape
         sh:node nde-dataset:LicenseCreativeCommonsTrailingSlashShape ;
         sh:severity sh:Warning ;
         sh:message "Eindig de Creative Commons-licentie-URL met een slash"@nl, "End the Creative Commons license URL with a slash"@en ;
+    ] ,
+    [
+        sh:path dc:license ;
+        sh:node nde-dataset:LicenseCreativeCommonsHttpShape ;
+        sh:severity sh:Warning ;
+        sh:message "Gebruik http:// in de Creative Commons-licentie-URL, niet https://"@nl, "Use http:// in the Creative Commons license URL, not https://"@en ;
     ] ,
     [
         sh:path dc:license ;
