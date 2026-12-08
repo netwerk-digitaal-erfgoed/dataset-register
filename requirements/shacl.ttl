@@ -219,6 +219,10 @@ The value MUST be the canonical URI of a license. For example, use `http://creat
             sh:path schema:license ;
             sh:node nde-dataset:LicenseCreativeCommonsHttpShape ;
             sh:severity sh:Warning ;
+            nde:futureChange [
+                nde:version "2.0" ;
+                sh:severity sh:Violation ;
+            ] ;
             sh:message "Gebruik http:// in de Creative Commons-licentie-URI, niet https://"@nl, "Use http:// in the Creative Commons license URI, not https://"@en ;
         ] ,
         [
@@ -638,6 +642,10 @@ nde-dataset:DistributionShape
             sh:path schema:license ;
             sh:node nde-dataset:LicenseCreativeCommonsHttpShape ;
             sh:severity sh:Warning ;
+            nde:futureChange [
+                nde:version "2.0" ;
+                sh:severity sh:Violation ;
+            ] ;
             sh:message "Gebruik http:// in de Creative Commons-licentie-URI, niet https://"@nl, "Use http:// in the Creative Commons license URI, not https://"@en ;
         ] ,
         [
@@ -1225,7 +1233,7 @@ nde-dataset:SchemaDescriptionPropertyShouldExist a sh:PropertyShape ;
 # from every license property path. Creative Commons IRIs are accepted on http://
 # and https://, but the canonical RDF form is http:// (see
 # https://github.com/creativecommons/cc-legal-tools-app/blob/main/docs/rdf.md#rdf-canonical-url),
-# so https:// gets a warning.
+# so https:// gets a warning, and a violation from version 2.0.
 nde-dataset:LicenseCreativeCommonsTrailingSlashShape a sh:NodeShape ;
     sh:or (
         [ sh:not [ sh:pattern "^https?://creativecommons\\.org/" ] ]
@@ -1988,6 +1996,10 @@ dcat:DistributionShape
         sh:path dc:license ;
         sh:node nde-dataset:LicenseCreativeCommonsHttpShape ;
         sh:severity sh:Warning ;
+        nde:futureChange [
+            nde:version "2.0" ;
+            sh:severity sh:Violation ;
+        ] ;
         sh:message "Gebruik http:// in de Creative Commons-licentie-URL, niet https://"@nl, "Use http:// in the Creative Commons license URL, not https://"@en ;
     ] ,
     [
