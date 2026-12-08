@@ -612,7 +612,59 @@ describe('Validator', () => {
       'dataset-schema-org-license-deed.jsonld',
     )) as Valid;
     expect(report.state).toEqual('valid');
-    expectViolations(report, ['https://schema.org/license'], 2);
+    // https://, deed.nl and the missing Creative Commons list entry.
+    expectViolations(report, ['https://schema.org/license'], 3);
+  });
+
+  it('warns about a Creative Commons license IRI on https://, not on http://', async () => {
+    const schemaReport = await validateTurtle(`
+      @prefix schema: <https://schema.org/> .
+
+      <https://example.com/dataset> a schema:Dataset ;
+        schema:name "Dataset"@en ;
+        schema:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
+        schema:publisher <https://example.com/publisher> ;
+        schema:distribution <https://example.com/distribution> .
+
+      <https://example.com/publisher> a schema:Organization ;
+        schema:name "Publisher"@en .
+
+      <https://example.com/distribution> a schema:DataDownload ;
+        schema:contentUrl <https://example.com/dataset.ttl> ;
+        schema:encodingFormat "text/turtle" ;
+        schema:license <http://creativecommons.org/publicdomain/zero/1.0/> .
+    `);
+    expect(schemaReport.state).toEqual('valid');
+    expect(
+      warningMessages(schemaReport as Valid).filter(
+        (message) =>
+          message ===
+          'Use http:// in the Creative Commons license URI, not https://',
+      ),
+    ).toHaveLength(1);
+
+    const dcatReport = await validateTurtle(`
+      @prefix dcat: <http://www.w3.org/ns/dcat#> .
+      @prefix dct: <http://purl.org/dc/terms/> .
+      @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+
+      <https://example.com/dataset> a dcat:Dataset ;
+        dct:title "Dataset"@en ;
+        dct:publisher <https://example.com/publisher> ;
+        dcat:distribution <https://example.com/distribution> .
+
+      <https://example.com/publisher> a foaf:Organization ;
+        foaf:name "Publisher"@en .
+
+      <https://example.com/distribution> a dcat:Distribution ;
+        dcat:accessURL <https://example.com/dataset.ttl> ;
+        dcat:mediaType <https://www.iana.org/assignments/media-types/text/turtle> ;
+        dct:license <https://creativecommons.org/publicdomain/zero/1.0/> .
+    `);
+    expect(dcatReport.state).toEqual('valid');
+    expect(warningMessages(dcatReport as Valid)).toContain(
+      'Use http:// in the Creative Commons license URL, not https://',
+    );
   });
 
   it('reports split date and IRI failures with specific messages, not generic sh:node fallback', async () => {
