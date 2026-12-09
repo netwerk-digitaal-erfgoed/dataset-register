@@ -58,6 +58,7 @@ this document is based on broader, international best practices for publishing d
 
 These requirements incorporate a previous [publication model](https://github.com/netwerk-digitaal-erfgoed/project-organisations-datasets/tree/master/publication-model),
 which provides more background on choices made here.
+The [modelling principles for linked data](https://docs.nde.nl/requirements/modelling-principles) explain the reasons behind the rules.
 
 Code examples {#examples}
 -------------------------
@@ -91,6 +92,7 @@ On one point these requirements go further: every [=dataset=] and [=data catalog
 [[VOCAB-DCAT-3]] [recommends](https://www.w3.org/TR/vocab-dcat-3/#dcat-rdf) such a global identifier;
 these requirements make it mandatory so that [=consumers=] can identify datasets and catalogs over time, link to them and list a catalog’s datasets.
 Datasets need a URI already; version 2.0 adds the requirement for catalogs.
+Why: [Reuse established standards](https://docs.nde.nl/requirements/modelling-principles#reuse-standards).
 The attribute tables in [[#overview]] mark each affected attribute with a label such as ‘v2.0: becomes required’.
 Run your datasets through the [validator](https://datasetregister.netwerkdigitaalerfgoed.nl/en/validate):
 the warnings it gives are the changes that apply to you.
@@ -237,6 +239,8 @@ When the [=dataset description=] is embedded in an HTML page (see [[#rdf]]), `te
 > Therefore, publishers *MUST* maintain a permanent and unique identifier for each [=dataset=].
 > Publishers *MUST* use HTTP [[IRI|IRIs]] as identifiers.
 
+Why: [Identify with persistent HTTP IRIs](https://docs.nde.nl/requirements/modelling-principles#persistent-iris).
+
 See also [[DWBP-UCR#R-UniqueIdentifier]] and [[DWBP-UCR#R-PersistentIdentification]].
 
 ### Resolvable dataset IRIs ### {#resolvable-iris}
@@ -325,6 +329,8 @@ Publishers *MUST* include basic information about the dataset, at the very minim
 ### License ### {#dataset-license}
 
 {{ license.description | lang: 'en' | replace: "MUST", "*MUST*" | replace: "SHOULD", "*SHOULD*" }}
+
+Why: [Links are IRIs](https://docs.nde.nl/requirements/modelling-principles#links-are-iris).
 
 <div class="example">
     Specify a license for the dataset.
@@ -574,6 +580,8 @@ but it identifies that website, server or page, not the organization.
 
 > Therefore, the organization’s HTTP IRI *MUST* identify the organization itself.
 > Publishers *SHOULD* use the same IRI in all their dataset descriptions, keep it stable over time, and make sure it resolves.
+
+Why: [Identify with persistent HTTP IRIs](https://docs.nde.nl/requirements/modelling-principles#persistent-iris).
 
 Publishers *SHOULD* use one of:
 
@@ -1548,6 +1556,7 @@ Tools {#tools}
 
 Developers can use the [NDE Register API](https://datasetregister.netwerkdigitaalerfgoed.nl/api/) to validate datasets and catalogs against the requirements described in this document.
 The [[SHACL]] shape graph used to validate datasets and catalogs is available at [/shacl](https://datasetregister.netwerkdigitaalerfgoed.nl/api/shacl).
+Why: [SHACL results explain themselves](https://docs.nde.nl/requirements/modelling-principles#validation).
 
 ## Running the shapes yourself ## {#validating-yourself}
 
