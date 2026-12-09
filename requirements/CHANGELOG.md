@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.17.1](https://github.com/netwerk-digitaal-erfgoed/dataset-register/compare/requirements-1.17.0...requirements-1.17.1) (2026-12-09)
+
+
+### Documentation
+
+* **requirements:** link rules to the modelling principles behind them ([#2574](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2574)) ([cdac136](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/cdac136cdea2279b0011f3dd0a797b134b2ceae9))
+
 ## [1.17.0](https://github.com/netwerk-digitaal-erfgoed/dataset-register/compare/requirements-1.16.1...requirements-1.17.0) (2026-12-09)
 
 
