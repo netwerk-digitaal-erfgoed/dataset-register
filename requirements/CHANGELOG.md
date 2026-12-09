@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.17.0](https://github.com/netwerk-digitaal-erfgoed/dataset-register/compare/requirements-1.16.1...requirements-1.17.0) (2026-12-09)
+
+
+### Features
+
+* **requirements:** describe one SPARQL distribution per named graph ([#2573](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2573)) ([4b817e4](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/4b817e468223b2bfa8a869b436d5767f5ac3af79))
+* **requirements:** describe separate distributions per data model ([#2571](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2571)) ([4e32a95](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/4e32a95f96b92ded8d9d5c7247fc41c11347bea2))
+* **requirements:** make https Creative Commons license IRIs a violation in 2.0 ([#2570](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2570)) ([834406f](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/834406f2e41d67c5aae666f4aec57c6fe2214ce4))
+* **requirements:** warn about Creative Commons license IRIs on https ([#2569](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2569)) ([f5c72ed](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/f5c72edb793300212bdd7e3571f9446a99d8ad5c))
+
+
+### Bug Fixes
+
+* **requirements:** warn about a language subtag longer than 3 letters ([#2552](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2552)) ([86b3c6b](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/86b3c6bee2f556bf18136953ab328a0825e86305))
+
+
+### Documentation
+
+* **requirements:** define valid as having no violations ([#2572](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2572)) ([157bf47](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/157bf472746a986a3679b013fb9256f667bb8a9a))
+
 ## [1.16.1](https://github.com/netwerk-digitaal-erfgoed/dataset-register/compare/requirements-1.16.0...requirements-1.16.1) (2026-11-13)
 
 
