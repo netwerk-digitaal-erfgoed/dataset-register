@@ -961,10 +961,12 @@ but simple dates (`2019-04-14`) are also allowed.
 
 ### Usage information ### {#usage-information}
 
-Each distribution *SHOULD* include one or more [schema:usageInfo](https://schema.org/usageInfo) (Schema.org)
-or [dct:conformsTo](http://purl.org/dc/terms/conformsTo) (DCAT-AP-NL 3.0) IRIs
-that describe what the distribution provides:
-the [[#protocol|protocol]] to access it with and the [[#application-profile|application profile]] its data conforms to.
+A distribution declares what it provides with one or more [schema:usageInfo](https://schema.org/usageInfo) (Schema.org)
+or [dct:conformsTo](http://purl.org/dc/terms/conformsTo) (DCAT-AP-NL 3.0) IRIs:
+
+- the [[#protocol|protocol]] to access it with;
+- the [[#application-profile|application profile]] its data conforms to.
+
 A distribution can declare both.
 
 <div class="example">
@@ -999,7 +1001,7 @@ A distribution can declare both.
 
 #### Protocol #### {#protocol}
 
-For [=web APIs=], this *MUST* include the IRI of the protocol specification (such as SPARQL or OAI-PMH).
+A [=web API=] *MUST* declare the IRI of its protocol specification (such as SPARQL or OAI-PMH).
 The Dataset Register uses this IRI to identify the distribution as an API.
 
 <table>
@@ -1054,7 +1056,7 @@ See also [[DWBP-UCR#R-APIDocumented]].
 
 #### Application profile #### {#application-profile}
 
-For downloads as well as APIs, this *MUST* include the IRI of the application profile(s) that the data conforms to.
+A download or API *SHOULD* declare the IRI of each application profile that its data conforms to.
 
 <table>
     <caption>Recommended IRIs for application profiles</caption>
