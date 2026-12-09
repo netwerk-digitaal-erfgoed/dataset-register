@@ -965,7 +965,37 @@ Each distribution *SHOULD* include one or more [schema:usageInfo](https://schema
 or [dct:conformsTo](http://purl.org/dc/terms/conformsTo) (DCAT-AP-NL 3.0) IRIs
 that describe what the distribution provides:
 the [[#protocol|protocol]] to access it with and the [[#application-profile|application profile]] its data conforms to.
-A distribution can declare both, such as a SPARQL endpoint that returns [[SCHEMA-AP-NDE]] data.
+A distribution can declare both.
+
+<div class="example">
+    A SPARQL distribution that returns RDF conforming to [[SCHEMA-AP-NDE]]:
+
+    <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
+    <pre highlight=json-ld data-tab="schema" data-tab-label="Schema.org">
+        {
+          "@context": "https://schema.org/",
+          "@type": "DataDownload",
+          "contentUrl": "https://example.com/sparql",
+          "usageInfo": [ "https://www.w3.org/TR/sparql11-protocol/", "https://docs.nde.nl/schema-profile/" ]
+        }
+    </pre>
+    <pre highlight=json-ld data-tab="dcat" data-tab-label="DCAT">
+        {
+          "@context": {
+            "dcat": "http://www.w3.org/ns/dcat#",
+            "dct": "http://purl.org/dc/terms/"
+          },
+          "@type": "dcat:Distribution",
+          "dcat:accessURL": { "@id": "https://example.com/sparql" },
+          "dct:format": { "@id": "http://publications.europa.eu/resource/authority/file-type/SPARQLQ" },
+          "dct:conformsTo": [
+            { "@id": "https://www.w3.org/TR/sparql11-protocol/" },
+            { "@id": "https://docs.nde.nl/schema-profile/" }
+          ]
+        }
+    </pre>
+    </div>
+</div>
 
 #### Protocol #### {#protocol}
 
@@ -1019,36 +1049,6 @@ The Dataset Register uses this IRI to identify the distribution as an API.
         </tr>
     </tbody>
 </table>
-
-<div class="example">
-    A SPARQL distribution that returns RDF conforming to [[SCHEMA-AP-NDE]]:
-
-    <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
-    <pre highlight=json-ld data-tab="schema" data-tab-label="Schema.org">
-        {
-          "@context": "https://schema.org/",
-          "@type": "DataDownload",
-          "contentUrl": "https://example.com/sparql",
-          "usageInfo": [ "https://www.w3.org/TR/sparql11-protocol/", "https://docs.nde.nl/schema-profile/" ]
-        }
-    </pre>
-    <pre highlight=json-ld data-tab="dcat" data-tab-label="DCAT">
-        {
-          "@context": {
-            "dcat": "http://www.w3.org/ns/dcat#",
-            "dct": "http://purl.org/dc/terms/"
-          },
-          "@type": "dcat:Distribution",
-          "dcat:accessURL": { "@id": "https://example.com/sparql" },
-          "dct:format": { "@id": "http://publications.europa.eu/resource/authority/file-type/SPARQLQ" },
-          "dct:conformsTo": [
-            { "@id": "https://www.w3.org/TR/sparql11-protocol/" },
-            { "@id": "https://docs.nde.nl/schema-profile/" }
-          ]
-        }
-    </pre>
-    </div>
-</div>
 
 See also [[DWBP-UCR#R-APIDocumented]].
 
