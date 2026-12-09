@@ -1098,8 +1098,8 @@ A download or API *SHOULD* declare the IRI of each application profile that its 
         {
           "@context": "https://schema.org/",
           "@type": "DataDownload",
-          "encodingFormat": "application/ld+json",
-          "contentUrl": "https://example.com/data.jsonld",
+          "encodingFormat": "application/n-triples",
+          "contentUrl": "https://example.com/data.nt.gz",
           "usageInfo": "https://docs.nde.nl/schema-profile/"
         }
     </pre>
@@ -1110,8 +1110,8 @@ A download or API *SHOULD* declare the IRI of each application profile that its 
             "dct": "http://purl.org/dc/terms/"
           },
           "@type": "dcat:Distribution",
-          "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/ld+json" },
-          "dcat:accessURL": { "@id": "https://example.com/data.jsonld" },
+          "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
+          "dcat:accessURL": { "@id": "https://example.com/data.nt.gz" },
           "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
         }
     </pre>
@@ -1135,14 +1135,14 @@ A distribution that combines data models declares the profile of each.
           "distribution": [
             {
               "@type": "DataDownload",
-              "encodingFormat": "application/n-quads",
-              "contentUrl": "https://example.com/schema-ap-nde.nq.gz",
+              "encodingFormat": "application/n-triples",
+              "contentUrl": "https://example.com/schema-ap-nde.nt.gz",
               "usageInfo": "https://docs.nde.nl/schema-profile/"
             },
             {
               "@type": "DataDownload",
-              "encodingFormat": "application/n-quads",
-              "contentUrl": "https://example.com/linked-art.nq.gz",
+              "encodingFormat": "application/n-triples",
+              "contentUrl": "https://example.com/linked-art.nt.gz",
               "usageInfo": "https://linked.art/model/"
             }
           ]
@@ -1158,14 +1158,14 @@ A distribution that combines data models declares the profile of each.
           "dcat:distribution": [
             {
               "@type": "dcat:Distribution",
-              "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-quads" },
-              "dcat:accessURL": { "@id": "https://example.com/schema-ap-nde.nq.gz" },
+              "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
+              "dcat:accessURL": { "@id": "https://example.com/schema-ap-nde.nt.gz" },
               "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
             },
             {
               "@type": "dcat:Distribution",
-              "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-quads" },
-              "dcat:accessURL": { "@id": "https://example.com/linked-art.nq.gz" },
+              "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
+              "dcat:accessURL": { "@id": "https://example.com/linked-art.nt.gz" },
               "dct:conformsTo": { "@id": "https://linked.art/model/" }
             }
           ]
