@@ -809,7 +809,7 @@ If a documentation page describes or provides access to the distribution alongsi
 add it on the distribution with `schema:documentation` or `foaf:page`.
 
 The format of the distribution goes in `schema:encodingFormat` or `dcat:mediaType`.
-A [=web API=] identifies its protocol instead (see [[#usage-information]]):
+A [=web API=] identifies its protocol instead (see [[#protocol]]):
 in Schema.org with `schema:usageInfo`;
 in DCAT-AP-NL 3.0 with `dct:conformsTo`, next to a `dct:format` from the [EU file type list](https://op.europa.eu/en/web/eu-vocabularies/concept-scheme/-/resource?uri=http://publications.europa.eu/resource/authority/file-type).
 
@@ -961,129 +961,19 @@ but simple dates (`2019-04-14`) are also allowed.
 
 ### Usage information ### {#usage-information}
 
-Each distribution *SHOULD* include one or more [schema:usageInfo](https://schema.org/usageInfo) (Schema.org)
-or [dct:conformsTo](http://purl.org/dc/terms/conformsTo) (DCAT-AP-NL 3.0) IRIs
-that describe what the distribution provides.
+A distribution declares what it provides with one or more [schema:usageInfo](https://schema.org/usageInfo) (Schema.org)
+or [dct:conformsTo](http://purl.org/dc/terms/conformsTo) (DCAT-AP-NL 3.0) IRIs:
 
-For [=web APIs=], this *MUST* be the IRI of the protocol specification (such as SPARQL or OAI-PMH).
-The Dataset Register uses this IRI to identify the distribution as an API.
+- the [[#protocol|protocol]] to access it with;
+- the [[#application-profile|application profile]] its data conforms to.
 
-For downloads as well as APIs, this *MUST* be the IRI of the application profile(s) that the data conforms to.
-
-<table>
-    <caption>Recommended IRIs for typing distributions</caption>
-    <thead>
-        <tr>
-            <th>Item</th>
-            <th>Type</th>
-            <th>Applies to</th>
-            <th>IRI</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <th scope="row">[GraphQL](https://spec.graphql.org/)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`https://spec.graphql.org/`</td>
-        </tr>
-        <tr>
-            <th scope="row">[IIIF Change Discovery](https://iiif.io/api/discovery/1.0/)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`https://iiif.io/api/discovery/1.0/`</td>
-        </tr>
-        <tr>
-            <th scope="row">[LDES](https://w3id.org/ldes/specification)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`https://w3id.org/ldes/specification`</td>
-        </tr>
-        <tr>
-            <th scope="row">[Linked Art](https://linked.art/model/)</th>
-            <td>Application profile</td>
-            <td>API, download</td>
-            <td>`https://linked.art/model/`</td>
-        </tr>
-        <tr>
-            <th scope="row">[Linked Art Search](https://linked.art/api/1.0/search/)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`https://linked.art/api/1.0/search/`</td>
-        </tr>
-        <tr>
-            <th scope="row">[OAI-PMH](http://www.openarchives.org/pmh/)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`http://www.openarchives.org/pmh/`</td>
-        </tr>
-        <tr>
-            <th scope="row">[OpenAPI REST](https://spec.openapis.org/oas/v3.2.0.html)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`https://spec.openapis.org/oas/v3.2.0.html`</td>
-        </tr>
-        <tr>
-            <th scope="row">[[SCHEMA-AP-NDE]]</th>
-            <td>Application profile</td>
-            <td>API, download</td>
-            <td>`https://docs.nde.nl/schema-profile/`</td>
-        </tr>
-        <tr>
-            <th scope="row">[SPARQL](https://www.w3.org/TR/sparql11-protocol/)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`https://www.w3.org/TR/sparql11-protocol/`</td>
-        </tr>
-        <tr>
-            <th scope="row">[TPF](https://linkeddatafragments.org/specification/triple-pattern-fragments/)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`https://linkeddatafragments.org/specification/triple-pattern-fragments/`</td>
-        </tr>
-        <tr>
-            <th scope="row">[WMS](https://www.ogc.org/standards/wms/)</th>
-            <td>Protocol</td>
-            <td>API</td>
-            <td>`https://www.ogc.org/standards/wms/`</td>
-        </tr>
-    </tbody>
-</table>
-
-<div class="example">
-    A download distribution that conforms to [[SCHEMA-AP-NDE]]:
-
-    <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
-    <pre highlight=json-ld data-tab="schema" data-tab-label="Schema.org">
-        {
-          "@context": "https://schema.org/",
-          "@type": "DataDownload",
-          "encodingFormat": "application/ld+json",
-          "contentUrl": "https://example.com/data.jsonld",
-          "usageInfo": "https://docs.nde.nl/schema-profile/"
-        }
-    </pre>
-    <pre highlight=json-ld data-tab="dcat" data-tab-label="DCAT">
-        {
-          "@context": {
-            "dcat": "http://www.w3.org/ns/dcat#",
-            "dct": "http://purl.org/dc/terms/"
-          },
-          "@type": "dcat:Distribution",
-          "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/ld+json" },
-          "dcat:accessURL": { "@id": "https://example.com/data.jsonld" },
-          "dcat:downloadURL": { "@id": "https://example.com/data.jsonld" },
-          "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
-        }
-    </pre>
-    </div>
-</div>
+A distribution can declare both.
 
 <div class="example">
     A SPARQL distribution that returns RDF conforming to [[SCHEMA-AP-NDE]]:
 
     <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
-    <pre highlight=json-ld data-tab="schema" data-tab-label="Schema.org">
+    <pre highlight=json-ld line-numbers line-highlight="5" data-tab="schema" data-tab-label="Schema.org">
         {
           "@context": "https://schema.org/",
           "@type": "DataDownload",
@@ -1091,7 +981,7 @@ For downloads as well as APIs, this *MUST* be the IRI of the application profile
           "usageInfo": [ "https://www.w3.org/TR/sparql11-protocol/", "https://docs.nde.nl/schema-profile/" ]
         }
     </pre>
-    <pre highlight=json-ld data-tab="dcat" data-tab-label="DCAT">
+    <pre highlight=json-ld line-numbers line-highlight="9-12" data-tab="dcat" data-tab-label="DCAT">
         {
           "@context": {
             "dcat": "http://www.w3.org/ns/dcat#",
@@ -1109,7 +999,182 @@ For downloads as well as APIs, this *MUST* be the IRI of the application profile
     </div>
 </div>
 
+#### Protocol #### {#protocol}
+
+A [=web API=] *MUST* declare the IRI of its protocol specification (such as SPARQL or OAI-PMH).
+The Dataset Register uses this IRI to identify the distribution as an API.
+
+<table>
+    <caption>Recommended IRIs for protocols</caption>
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>IRI</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <th scope="row">[GraphQL](https://spec.graphql.org/)</th>
+            <td>`https://spec.graphql.org/`</td>
+        </tr>
+        <tr>
+            <th scope="row">[IIIF Change Discovery](https://iiif.io/api/discovery/1.0/)</th>
+            <td>`https://iiif.io/api/discovery/1.0/`</td>
+        </tr>
+        <tr>
+            <th scope="row">[LDES](https://w3id.org/ldes/specification)</th>
+            <td>`https://w3id.org/ldes/specification`</td>
+        </tr>
+        <tr>
+            <th scope="row">[Linked Art Search](https://linked.art/api/1.0/search/)</th>
+            <td>`https://linked.art/api/1.0/search/`</td>
+        </tr>
+        <tr>
+            <th scope="row">[OAI-PMH](http://www.openarchives.org/pmh/)</th>
+            <td>`http://www.openarchives.org/pmh/`</td>
+        </tr>
+        <tr>
+            <th scope="row">[OpenAPI REST](https://spec.openapis.org/oas/v3.2.0.html)</th>
+            <td>`https://spec.openapis.org/oas/v3.2.0.html`</td>
+        </tr>
+        <tr>
+            <th scope="row">[SPARQL](https://www.w3.org/TR/sparql11-protocol/)</th>
+            <td>`https://www.w3.org/TR/sparql11-protocol/`</td>
+        </tr>
+        <tr>
+            <th scope="row">[TPF](https://linkeddatafragments.org/specification/triple-pattern-fragments/)</th>
+            <td>`https://linkeddatafragments.org/specification/triple-pattern-fragments/`</td>
+        </tr>
+        <tr>
+            <th scope="row">[WMS](https://www.ogc.org/standards/wms/)</th>
+            <td>`https://www.ogc.org/standards/wms/`</td>
+        </tr>
+    </tbody>
+</table>
+
 See also [[DWBP-UCR#R-APIDocumented]].
+
+#### Application profile #### {#application-profile}
+
+A download or API *SHOULD* declare the IRI of each application profile that its data conforms to.
+
+<table>
+    <caption>Recommended IRIs for application profiles</caption>
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>IRI</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <th scope="row">[EDM](https://pro.europeana.eu/page/edm-documentation)</th>
+            <td>`http://www.europeana.eu/schemas/edm/`</td>
+        </tr>
+        <tr>
+            <th scope="row">[Linked Art](https://linked.art/model/)</th>
+            <td>`https://linked.art/model/`</td>
+        </tr>
+        <tr>
+            <th scope="row">[PiCo](https://personsincontext.org/model)</th>
+            <td>`https://personsincontext.org/model`</td>
+        </tr>
+        <tr>
+            <th scope="row">[RiC-O](https://ica-egad.github.io/RiC-O/)</th>
+            <td>`https://www.ica.org/standards/RiC/ontology`</td>
+        </tr>
+        <tr>
+            <th scope="row">[[SCHEMA-AP-NDE]]</th>
+            <td>`https://docs.nde.nl/schema-profile/`</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="example">
+    A download distribution that conforms to [[SCHEMA-AP-NDE]]:
+
+    <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
+    <pre highlight=json-ld line-numbers line-highlight="6" data-tab="schema" data-tab-label="Schema.org">
+        {
+          "@context": "https://schema.org/",
+          "@type": "DataDownload",
+          "encodingFormat": "application/n-triples",
+          "contentUrl": "https://example.com/data.nt",
+          "usageInfo": "https://docs.nde.nl/schema-profile/"
+        }
+    </pre>
+    <pre highlight=json-ld line-numbers line-highlight="9" data-tab="dcat" data-tab-label="DCAT">
+        {
+          "@context": {
+            "dcat": "http://www.w3.org/ns/dcat#",
+            "dct": "http://purl.org/dc/terms/"
+          },
+          "@type": "dcat:Distribution",
+          "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
+          "dcat:accessURL": { "@id": "https://example.com/data.nt" },
+          "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
+        }
+    </pre>
+    </div>
+</div>
+
+<h5 class="no-toc" id="separate-distributions">Separate distributions</h5>
+
+A dataset *MAY* offer its data in more than one data model,
+such as a generic one and a domain-specific one, in separate distributions:
+one distribution per data model, each declaring the application profile its data conforms to.
+A distribution that combines data models declares both profiles.
+[=Consumers=] then choose the distribution whose profile they support.
+
+<div class="example">
+    A dataset with one download in [[SCHEMA-AP-NDE]] and one in Linked Art:
+
+    <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
+    <pre highlight=json-ld line-numbers line-highlight="9,15" data-tab="schema" data-tab-label="Schema.org">
+        {
+          "@context": "https://schema.org/",
+          "@type": "Dataset",
+          "distribution": [
+            {
+              "@type": "DataDownload",
+              "encodingFormat": "application/n-triples",
+              "contentUrl": "https://example.com/schema-ap-nde.nt",
+              "usageInfo": "https://docs.nde.nl/schema-profile/"
+            },
+            {
+              "@type": "DataDownload",
+              "encodingFormat": "application/n-triples",
+              "contentUrl": "https://example.com/linked-art.nt",
+              "usageInfo": "https://linked.art/model/"
+            }
+          ]
+        }
+    </pre>
+    <pre highlight=json-ld line-numbers line-highlight="12,18" data-tab="dcat" data-tab-label="DCAT">
+        {
+          "@context": {
+            "dcat": "http://www.w3.org/ns/dcat#",
+            "dct": "http://purl.org/dc/terms/"
+          },
+          "@type": "dcat:Dataset",
+          "dcat:distribution": [
+            {
+              "@type": "dcat:Distribution",
+              "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
+              "dcat:accessURL": { "@id": "https://example.com/schema-ap-nde.nt" },
+              "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
+            },
+            {
+              "@type": "dcat:Distribution",
+              "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
+              "dcat:accessURL": { "@id": "https://example.com/linked-art.nt" },
+              "dct:conformsTo": { "@id": "https://linked.art/model/" }
+            }
+          ]
+        }
+    </pre>
+    </div>
+</div>
 
 ## Data catalog ## {#data-catalog-info}
 
