@@ -1120,7 +1120,7 @@ A download or API *SHOULD* declare the IRI of each application profile that its 
     </div>
 </div>
 
-<h5 class="no-toc" id="separate-distributions">Separate distributions</h5>
+#### Separate distributions #### {#separate-distributions}
 
 A dataset *MAY* offer its data in more than one data model,
 such as a generic one and a domain-specific one, in separate distributions:
@@ -1171,6 +1171,67 @@ A distribution that combines data models declares both profiles.
               "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
               "dcat:accessURL": { "@id": "https://example.com/linked-art.nt" },
               "dct:conformsTo": { "@id": "https://linked.art/model/" }
+            }
+          ]
+        }
+    </pre>
+    </div>
+</div>
+
+#### Named graphs #### {#named-graphs}
+
+A SPARQL endpoint rarely needs separate distributions, because the query selects the data.
+When data models use the same classes, though, so that a query cannot tell them apart,
+the endpoint *SHOULD* keep each data model in a named graph of its own, with one distribution per graph.
+The access URL of each distribution *MUST* then name its graph with the [`default-graph-uri` parameter](https://www.w3.org/TR/sparql11-protocol/#dataset) of [[!SPARQL11-PROTOCOL]].
+
+<div class="example">
+    A dataset with one SPARQL distribution per named graph, one in [[SCHEMA-AP-NDE]] and one in PiCo:
+
+    <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
+    <pre highlight=json-ld line-numbers line-highlight="7-8,12-13" data-tab="schema" data-tab-label="Schema.org">
+        {
+          "@context": "https://schema.org/",
+          "@type": "Dataset",
+          "distribution": [
+            {
+              "@type": "DataDownload",
+              "contentUrl": "https://example.com/sparql?default-graph-uri=https://example.com/graph/schema-ap-nde",
+              "usageInfo": [ "https://www.w3.org/TR/sparql11-protocol/", "https://docs.nde.nl/schema-profile/" ]
+            },
+            {
+              "@type": "DataDownload",
+              "contentUrl": "https://example.com/sparql?default-graph-uri=https://example.com/graph/pico",
+              "usageInfo": [ "https://www.w3.org/TR/sparql11-protocol/", "https://personsincontext.org/model" ]
+            }
+          ]
+        }
+    </pre>
+    <pre highlight=json-ld line-numbers line-highlight="10,12-15,19,21-24" data-tab="dcat" data-tab-label="DCAT">
+        {
+          "@context": {
+            "dcat": "http://www.w3.org/ns/dcat#",
+            "dct": "http://purl.org/dc/terms/"
+          },
+          "@type": "dcat:Dataset",
+          "dcat:distribution": [
+            {
+              "@type": "dcat:Distribution",
+              "dcat:accessURL": { "@id": "https://example.com/sparql?default-graph-uri=https://example.com/graph/schema-ap-nde" },
+              "dct:format": { "@id": "http://publications.europa.eu/resource/authority/file-type/SPARQLQ" },
+              "dct:conformsTo": [
+                { "@id": "https://www.w3.org/TR/sparql11-protocol/" },
+                { "@id": "https://docs.nde.nl/schema-profile/" }
+              ]
+            },
+            {
+              "@type": "dcat:Distribution",
+              "dcat:accessURL": { "@id": "https://example.com/sparql?default-graph-uri=https://example.com/graph/pico" },
+              "dct:format": { "@id": "http://publications.europa.eu/resource/authority/file-type/SPARQLQ" },
+              "dct:conformsTo": [
+                { "@id": "https://www.w3.org/TR/sparql11-protocol/" },
+                { "@id": "https://personsincontext.org/model" }
+              ]
             }
           ]
         }
