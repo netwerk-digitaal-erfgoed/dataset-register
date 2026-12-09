@@ -1111,6 +1111,66 @@ For downloads as well as APIs, this *MUST* be the IRI of the application profile
 
 See also [[DWBP-UCR#R-APIDocumented]].
 
+#### One distribution per data model #### {#distribution-per-data-model}
+
+A dataset *MAY* offer its data in more than one data model,
+such as a generic one and a domain-specific one, in separate distributions:
+one distribution per data model, each declaring the application profile its data conforms to.
+A distribution that combines data models declares the profile of each.
+[=Consumers=] then choose the distribution whose profile they support.
+
+<div class="example">
+    A dataset with one download in [[SCHEMA-AP-NDE]] and one in Linked Art:
+
+    <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
+    <pre highlight=json-ld data-tab="schema" data-tab-label="Schema.org">
+        {
+          "@context": "https://schema.org/",
+          "@type": "Dataset",
+          "distribution": [
+            {
+              "@type": "DataDownload",
+              "encodingFormat": "application/n-quads",
+              "contentUrl": "https://example.com/schema-ap-nde.nq.gz",
+              "usageInfo": "https://docs.nde.nl/schema-profile/"
+            },
+            {
+              "@type": "DataDownload",
+              "encodingFormat": "application/n-quads",
+              "contentUrl": "https://example.com/linked-art.nq.gz",
+              "usageInfo": "https://linked.art/model/"
+            }
+          ]
+        }
+    </pre>
+    <pre highlight=json-ld data-tab="dcat" data-tab-label="DCAT">
+        {
+          "@context": {
+            "dcat": "http://www.w3.org/ns/dcat#",
+            "dct": "http://purl.org/dc/terms/"
+          },
+          "@type": "dcat:Dataset",
+          "dcat:distribution": [
+            {
+              "@type": "dcat:Distribution",
+              "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-quads" },
+              "dcat:accessURL": { "@id": "https://example.com/schema-ap-nde.nq.gz" },
+              "dcat:downloadURL": { "@id": "https://example.com/schema-ap-nde.nq.gz" },
+              "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
+            },
+            {
+              "@type": "dcat:Distribution",
+              "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-quads" },
+              "dcat:accessURL": { "@id": "https://example.com/linked-art.nq.gz" },
+              "dcat:downloadURL": { "@id": "https://example.com/linked-art.nq.gz" },
+              "dct:conformsTo": { "@id": "https://linked.art/model/" }
+            }
+          ]
+        }
+    </pre>
+    </div>
+</div>
+
 ## Data catalog ## {#data-catalog-info}
 
 A [=data catalog=] provides [=consumers=] with a complete overview of available [=dataset descriptions=],
