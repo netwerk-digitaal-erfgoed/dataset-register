@@ -1099,7 +1099,7 @@ A download or API *SHOULD* declare the IRI of each application profile that its 
           "@context": "https://schema.org/",
           "@type": "DataDownload",
           "encodingFormat": "application/n-triples",
-          "contentUrl": "https://example.com/data.nt.gz",
+          "contentUrl": "https://example.com/data.nt",
           "usageInfo": "https://docs.nde.nl/schema-profile/"
         }
     </pre>
@@ -1111,7 +1111,7 @@ A download or API *SHOULD* declare the IRI of each application profile that its 
           },
           "@type": "dcat:Distribution",
           "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
-          "dcat:accessURL": { "@id": "https://example.com/data.nt.gz" },
+          "dcat:accessURL": { "@id": "https://example.com/data.nt" },
           "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
         }
     </pre>
@@ -1138,13 +1138,13 @@ A distribution that combines data models declares both profiles.
             {
               "@type": "DataDownload",
               "encodingFormat": "application/n-triples",
-              "contentUrl": "https://example.com/schema-ap-nde.nt.gz",
+              "contentUrl": "https://example.com/schema-ap-nde.nt",
               "usageInfo": "https://docs.nde.nl/schema-profile/"
             },
             {
               "@type": "DataDownload",
               "encodingFormat": "application/n-triples",
-              "contentUrl": "https://example.com/linked-art.nt.gz",
+              "contentUrl": "https://example.com/linked-art.nt",
               "usageInfo": "https://linked.art/model/"
             }
           ]
@@ -1161,13 +1161,13 @@ A distribution that combines data models declares both profiles.
             {
               "@type": "dcat:Distribution",
               "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
-              "dcat:accessURL": { "@id": "https://example.com/schema-ap-nde.nt.gz" },
+              "dcat:accessURL": { "@id": "https://example.com/schema-ap-nde.nt" },
               "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
             },
             {
               "@type": "dcat:Distribution",
               "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-triples" },
-              "dcat:accessURL": { "@id": "https://example.com/linked-art.nt.gz" },
+              "dcat:accessURL": { "@id": "https://example.com/linked-art.nt" },
               "dct:conformsTo": { "@id": "https://linked.art/model/" }
             }
           ]
