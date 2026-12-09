@@ -239,7 +239,7 @@ const intendedDifferences: Record<string, IntendedDifference> = {
         ')',
       'maxCount=1 (Warning)',
       'minCount=1 (Violation)',
-      'node=nde-dataset:LicenseCreativeCommonsHttpShape (Warning)',
+      `node=nde-dataset:LicenseCreativeCommonsHttpShape (${futureViolation})`,
       'node=nde-dataset:LicenseCreativeCommonsTrailingSlashShape (Warning)',
       'node=nde-dataset:LicenseNotOpenDefinitionShape (Warning)',
       'node=nde-dataset:LicenseOpenDataCommonsShape (Warning)',
