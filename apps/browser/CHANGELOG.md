@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.4.0](https://github.com/netwerk-digitaal-erfgoed/dataset-register/compare/browser-0.3.1...browser-0.4.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** in the GraphQL API, the publisher, class, terminology_source, language, format and status facets return an object instead of a bucket list. Select their buckets with `facets { publisher { buckets { value count } } }`; each also takes optional limit and query arguments and reports totalValues. The size facet’s RangeBucket is now IntRangeBucket, with Int bounds.
+* **deps:** the GraphQL search API types date_posted as ISO8601Date instead of String, and serves it at its source precision once the index is rebuilt. Clients that name the type must use ISO8601Date.
+
+### build
+
+* **deps:** upgrade every [@lde](https://github.com/lde) package to its latest version ([#2520](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2520)) ([347cccc](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/347cccc4dc45d4c5e26c5133cd612d2f7ec06e08))
+
+
+### Features
+
+* **browser:** add a vocabulary facet to the dataset search ([#2561](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2561)) ([3de5d7e](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/3de5d7ec20dad47fefc02e6ebd20f44aac0e2da8))
+* **browser:** fold the search facets to their titles ([#2559](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2559)) ([b985d0b](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/b985d0b174e4bef244ce8c1e8548cbda14f75736))
+* **browser:** name the vocabularies on the dataset detail page ([#2562](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2562)) ([1c49e6c](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/1c49e6cb1a97d07f4be1fb2328686e67908d8f50))
+* **browser:** query a dataset’s SPARQL endpoint in the LDForge editor ([#2545](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2545)) ([d314cac](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/d314cac3363929b97d8612fef2cda63c816f7aef))
+* **browser:** show the Linked Data Summary before the automated checks ([#2535](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2535)) ([a5a367e](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/a5a367e373b38526b0b388c9f3f51357f45327fa))
+* **deps:** upgrade the LDE packages ([#2549](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2549)) ([b9b6914](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/b9b6914944775a8c2f685fb3e9baf633f644eede))
+* rebuild the search index after a registration and hand off locked rebuilds ([#2501](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2501)) ([a58d2e0](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/a58d2e0d10dc82791e7a6beb64a6e8c8a93cb012))
+
+
+### Bug Fixes
+
+* **browser:** keep crawlers on dataset detail pages ([#2517](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2517)) ([f2c5240](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/f2c5240533e6fc6a8348a05b6abf5096cfa57c3d))
+* **requirements:** warn about a language subtag longer than 3 letters ([#2552](https://github.com/netwerk-digitaal-erfgoed/dataset-register/issues/2552)) ([86b3c6b](https://github.com/netwerk-digitaal-erfgoed/dataset-register/commit/86b3c6bee2f556bf18136953ab328a0825e86305))
+
 ## [0.3.1](https://github.com/netwerk-digitaal-erfgoed/dataset-register/compare/browser-0.3.0...browser-0.3.1) (2026-10-28)
 
 ### chore
