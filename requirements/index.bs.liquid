@@ -973,7 +973,7 @@ A distribution can declare both.
     A SPARQL distribution that returns RDF conforming to [[SCHEMA-AP-NDE]]:
 
     <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
-    <pre highlight=json-ld data-tab="schema" data-tab-label="Schema.org">
+    <pre highlight=json-ld line-numbers line-highlight="5" data-tab="schema" data-tab-label="Schema.org">
         {
           "@context": "https://schema.org/",
           "@type": "DataDownload",
@@ -981,7 +981,7 @@ A distribution can declare both.
           "usageInfo": [ "https://www.w3.org/TR/sparql11-protocol/", "https://docs.nde.nl/schema-profile/" ]
         }
     </pre>
-    <pre highlight=json-ld data-tab="dcat" data-tab-label="DCAT">
+    <pre highlight=json-ld line-numbers line-highlight="9-12" data-tab="dcat" data-tab-label="DCAT">
         {
           "@context": {
             "dcat": "http://www.w3.org/ns/dcat#",
@@ -1094,7 +1094,7 @@ A download or API *SHOULD* declare the IRI of each application profile that its 
     A download distribution that conforms to [[SCHEMA-AP-NDE]]:
 
     <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
-    <pre highlight=json-ld data-tab="schema" data-tab-label="Schema.org">
+    <pre highlight=json-ld line-numbers line-highlight="6" data-tab="schema" data-tab-label="Schema.org">
         {
           "@context": "https://schema.org/",
           "@type": "DataDownload",
@@ -1103,7 +1103,7 @@ A download or API *SHOULD* declare the IRI of each application profile that its 
           "usageInfo": "https://docs.nde.nl/schema-profile/"
         }
     </pre>
-    <pre highlight=json-ld data-tab="dcat" data-tab-label="DCAT">
+    <pre highlight=json-ld line-numbers line-highlight="9" data-tab="dcat" data-tab-label="DCAT">
         {
           "@context": {
             "dcat": "http://www.w3.org/ns/dcat#",
@@ -1112,7 +1112,6 @@ A download or API *SHOULD* declare the IRI of each application profile that its 
           "@type": "dcat:Distribution",
           "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/ld+json" },
           "dcat:accessURL": { "@id": "https://example.com/data.jsonld" },
-          "dcat:downloadURL": { "@id": "https://example.com/data.jsonld" },
           "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
         }
     </pre>
@@ -1129,7 +1128,7 @@ A distribution that combines data models declares the profile of each.
     A dataset with one download in [[SCHEMA-AP-NDE]] and one in Linked Art:
 
     <div class="nde-tabs" data-tabs="vocabulary" data-label="Vocabulary">
-    <pre highlight=json-ld data-tab="schema" data-tab-label="Schema.org">
+    <pre highlight=json-ld line-numbers line-highlight="9,15" data-tab="schema" data-tab-label="Schema.org">
         {
           "@context": "https://schema.org/",
           "@type": "Dataset",
@@ -1149,7 +1148,7 @@ A distribution that combines data models declares the profile of each.
           ]
         }
     </pre>
-    <pre highlight=json-ld data-tab="dcat" data-tab-label="DCAT">
+    <pre highlight=json-ld line-numbers line-highlight="12,18" data-tab="dcat" data-tab-label="DCAT">
         {
           "@context": {
             "dcat": "http://www.w3.org/ns/dcat#",
@@ -1161,14 +1160,12 @@ A distribution that combines data models declares the profile of each.
               "@type": "dcat:Distribution",
               "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-quads" },
               "dcat:accessURL": { "@id": "https://example.com/schema-ap-nde.nq.gz" },
-              "dcat:downloadURL": { "@id": "https://example.com/schema-ap-nde.nq.gz" },
               "dct:conformsTo": { "@id": "https://docs.nde.nl/schema-profile/" }
             },
             {
               "@type": "dcat:Distribution",
               "dcat:mediaType": { "@id": "https://www.iana.org/assignments/media-types/application/n-quads" },
               "dcat:accessURL": { "@id": "https://example.com/linked-art.nq.gz" },
-              "dcat:downloadURL": { "@id": "https://example.com/linked-art.nq.gz" },
               "dct:conformsTo": { "@id": "https://linked.art/model/" }
             }
           ]
