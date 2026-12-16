@@ -922,10 +922,7 @@ function iriValues(
  * The specifications a distribution declares it conforms to, such as the SPARQL protocol beside
  * an application profile, in any order. Values that are not parsable URLs are dropped.
  */
-function declaredConformsTo(
-  input: DatasetCore,
-  distributionNode: Term,
-): URL[] {
+function declaredConformsTo(input: DatasetCore, distributionNode: Term): URL[] {
   return [
     ...iriValues(input, distributionNode, dct('conformsTo')),
     ...iriValues(input, distributionNode, schema('usageInfo')),
