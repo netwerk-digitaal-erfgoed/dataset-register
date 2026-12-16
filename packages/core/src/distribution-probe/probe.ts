@@ -822,9 +822,7 @@ function candidatesFor(
     distributionNode,
     dcat('compressFormat'),
   );
-  const conformsTo =
-    iriValue(input, distributionNode, dct('conformsTo')) ??
-    iriValue(input, distributionNode, schema('usageInfo'));
+  const conformsTo = declaredConformsTo(input, distributionNode);
   // The register's declared change signals, fed into the source fingerprint so a
   // verdict can be matched against the currently-observed source even before the
   // probe's HTTP Last-Modified / Content-Length are known.
@@ -914,18 +912,23 @@ function iriValues(
   return values;
 }
 
-function iriValue(
+/**
+ * The specification a distribution conforms to. A SPARQL distribution commonly declares its
+ * application profile beside the SPARQL protocol, in either order, and Distribution holds only
+ * one value; so the SPARQL protocol wins whenever it is declared, else the first parsable value.
+ */
+function declaredConformsTo(
   input: DatasetCore,
-  subject: Term,
-  predicate: NamedNode,
+  distributionNode: Term,
 ): URL | undefined {
-  const values = iriValues(input, subject, predicate);
-  if (values.length === 0) return undefined;
-  try {
-    return new URL(values[0].value);
-  } catch {
-    return undefined;
-  }
+  const declared = [
+    ...iriValues(input, distributionNode, dct('conformsTo')),
+    ...iriValues(input, distributionNode, schema('usageInfo')),
+  ].flatMap((term) => (URL.canParse(term.value) ? [new URL(term.value)] : []));
+  return (
+    declared.find((url) => url.toString() === SPARQL_PROTOCOL_URL) ??
+    declared[0]
+  );
 }
 
 function literalValue(

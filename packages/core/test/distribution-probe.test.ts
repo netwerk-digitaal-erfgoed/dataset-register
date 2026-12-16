@@ -1621,7 +1621,7 @@ describe('DistributionProbeStage', () => {
     );
     dataset.add(factory.quad(distributionNode, dcat('accessURL'), url));
     dataset.add(
-      // A NamedNode whose value isn’t a parsable URL — exercises iriValue’s catch.
+      // A NamedNode whose value isn’t a parsable URL — exercises declaredConformsTo’s URL check.
       factory.quad(
         distributionNode,
         dct('conformsTo'),
@@ -1884,6 +1884,63 @@ describe('DistributionProbeStage', () => {
     );
     expect(outcome?.object.value).toBe(`${ndeProbePrefix}RateLimited`);
   });
+
+  it.each([
+    {
+      profile: 'dcat',
+      distribution: dcat('distribution'),
+      url: dcat('accessURL'),
+      conformsTo: factory.namedNode('http://purl.org/dc/terms/conformsTo'),
+    },
+    {
+      profile: 'schema',
+      distribution: factory.namedNode('https://schema.org/distribution'),
+      url: factory.namedNode('https://schema.org/contentUrl'),
+      conformsTo: factory.namedNode('https://schema.org/usageInfo'),
+    },
+  ])(
+    'detects a $profile SPARQL endpoint that also declares its application profile first',
+    async ({ distribution, url, conformsTo }) => {
+      let postCount = 0;
+      nock('https://example.org')
+        .post('/sparql-profile')
+        .reply(() => {
+          postCount++;
+          return [429, ''];
+        });
+
+      const dataset = factory.dataset();
+      const datasetNode = factory.namedNode('https://example.org/d-profile');
+      const distributionNode = factory.blankNode();
+      dataset.add(factory.quad(datasetNode, distribution, distributionNode));
+      dataset.add(
+        factory.quad(
+          distributionNode,
+          url,
+          factory.namedNode('https://example.org/sparql-profile'),
+        ),
+      );
+      // The profile comes first, so a probe that reads only the first value misses the protocol.
+      dataset.add(
+        factory.quad(
+          distributionNode,
+          conformsTo,
+          factory.namedNode('https://personsincontext.org/model'),
+        ),
+      );
+      dataset.add(
+        factory.quad(
+          distributionNode,
+          conformsTo,
+          factory.namedNode('https://www.w3.org/TR/sparql11-protocol/'),
+        ),
+      );
+
+      await new DistributionProbeStage().run(dataset);
+
+      expect(postCount).toBe(1); // probed as SPARQL (POST), not a data dump (HEAD)
+    },
+  );
 
   it('tolerates a malformed dcat:accessURL without crashing the probe', async () => {
     const dataset = factory.dataset();
