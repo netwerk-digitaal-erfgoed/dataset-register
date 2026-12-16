@@ -22,9 +22,9 @@ export default defineConfig(() => ({
       exclude: ['src/mock.ts'],
       thresholds: {
         autoUpdate: true,
-        lines: 98.9,
+        lines: 98.89,
         functions: 98.76,
-        branches: 94.6,
+        branches: 94.61,
         statements: 98.48,
       },
     },

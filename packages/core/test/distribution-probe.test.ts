@@ -145,6 +145,24 @@ describe('probe outcome classifier', () => {
     expect(verdict.outcome?.equals(probeOutcomes.SparqlProbeFailed)).toBe(true);
   });
 
+  it('classifies a SPARQL endpoint whose named graph is empty as reachable', () => {
+    const result = new SparqlProbeResult(
+      'https://example.org/sparql?default-graph-uri=https://example.org/graph',
+      mockResponse({
+        status: 200,
+        headers: { 'Content-Type': 'application/sparql-results+json' },
+      }),
+      10,
+      'application/sparql-results+json',
+      'Distribution is empty',
+    );
+    expect(classify(result)).toEqual({
+      success: true,
+      outcome: null,
+      detail: null,
+    });
+  });
+
   it('passes successful probes through', () => {
     const result = new DataDumpProbeResult(
       'https://example.org/x',
@@ -957,6 +975,48 @@ describe('DistributionProbeStage', () => {
       ),
     );
     expect(stored.filter((record) => record !== null)).toHaveLength(1);
+  });
+
+  it('records a SPARQL endpoint whose named graph is empty as reachable, without a validity measurement', async () => {
+    // The probe scopes its query to the graph with FROM and posts it to the
+    // access URL without default-graph-uri; an empty graph answers no bindings.
+    nock('https://example.org')
+      .post('/sparql', (body: Record<string, string>) =>
+        body.query.includes('FROM <https://example.org/graph>'),
+      )
+      .reply(200, '{"head": {"vars": []}, "results": {"bindings": []}}', {
+        'Content-Type': 'application/sparql-results+json',
+      });
+
+    const dataset = factory.dataset();
+    const datasetNode = factory.namedNode('https://example.org/d-empty-graph');
+    const distributionNode = factory.blankNode();
+    const url = factory.namedNode(
+      'https://example.org/sparql?default-graph-uri=https://example.org/graph',
+    );
+    dataset.add(
+      factory.quad(datasetNode, dcat('distribution'), distributionNode),
+    );
+    dataset.add(factory.quad(distributionNode, dcat('accessURL'), url));
+    dataset.add(
+      factory.quad(
+        distributionNode,
+        dct('conformsTo'),
+        factory.namedNode('https://www.w3.org/TR/sparql11-protocol/'),
+      ),
+    );
+
+    const healthStore = new InMemoryHealthStore();
+    const validityStore = new InMemoryValidityStore();
+    const stage = new DistributionProbeStage({ healthStore, validityStore });
+
+    const quads = await stage.run(dataset);
+
+    expect(quads).toHaveLength(0);
+    const stored = await healthStore.get(new URL(url.value));
+    expect(stored?.lastOutcome).toBeNull();
+    expect(stored?.consecutiveFailures).toBe(0);
+    expect(validityStore.quadsByUrl.has(url.value)).toBe(false);
   });
 
   it('records an empty data-dump body as an invalid validity measurement, not a reachability failure', async () => {
