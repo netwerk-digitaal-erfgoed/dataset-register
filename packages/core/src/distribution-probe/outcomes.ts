@@ -70,11 +70,20 @@ export function classify(result: ProbeResultType): ProbeVerdict {
   return { success: true, outcome: null, detail: null };
 }
 
+/** The probe’s `failureReason` for a data dump or named graph without data. */
+const EMPTY_DISTRIBUTION = 'Distribution is empty';
+
 function classifyHttpFailure(
   result: SparqlProbeResult | DataDumpProbeResult,
 ): ProbeVerdict {
   if (result.failureReason !== null) {
-    if (result instanceof SparqlProbeResult) {
+    // A SPARQL endpoint that answers but whose named graph is empty is
+    // reachable, like an empty data dump below: emptiness is not a
+    // reachability outcome.
+    if (
+      result instanceof SparqlProbeResult &&
+      result.failureReason !== EMPTY_DISTRIBUTION
+    ) {
       return {
         success: false,
         outcome: probeOutcomes.SparqlProbeFailed,

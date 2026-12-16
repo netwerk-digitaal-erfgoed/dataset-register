@@ -415,7 +415,13 @@ export class DistributionProbeStage {
       // recorded on the reachability health record and on the validity
       // measurement, so the staleness gate can match them by value.
       const fingerprint = sourceFingerprint(distribution, result);
-      const validityVerdict = probeResultToVerdict(result, fingerprint);
+      // Only data dumps get a validity verdict: a SPARQL distribution has no
+      // source fingerprint, so the staleness gate could never treat its verdict
+      // as fresh.
+      const validityVerdict =
+        result instanceof DataDumpProbeResult
+          ? probeResultToVerdict(result, fingerprint)
+          : null;
 
       const probeUrl = canonicalProbeUrl(distribution.accessUrl);
 
@@ -913,22 +919,17 @@ function iriValues(
 }
 
 /**
- * The specification a distribution conforms to. A SPARQL distribution commonly declares its
- * application profile beside the SPARQL protocol, in either order, and Distribution holds only
- * one value; so the SPARQL protocol wins whenever it is declared, else the first parsable value.
+ * The specifications a distribution declares it conforms to, such as the SPARQL protocol beside
+ * an application profile, in any order. Values that are not parsable URLs are dropped.
  */
 function declaredConformsTo(
   input: DatasetCore,
   distributionNode: Term,
-): URL | undefined {
-  const declared = [
+): URL[] {
+  return [
     ...iriValues(input, distributionNode, dct('conformsTo')),
     ...iriValues(input, distributionNode, schema('usageInfo')),
   ].flatMap((term) => (URL.canParse(term.value) ? [new URL(term.value)] : []));
-  return (
-    declared.find((url) => url.toString() === SPARQL_PROTOCOL_URL) ??
-    declared[0]
-  );
 }
 
 function literalValue(
@@ -957,7 +958,7 @@ function literalValue(
 function toDistribution(
   accessUrl: string,
   mediaType: string | undefined,
-  conformsTo: URL | undefined,
+  conformsTo: readonly URL[],
   compressFormat: string | undefined,
   modified: string | undefined,
   byteSize: string | undefined,
@@ -969,10 +970,11 @@ function toDistribution(
     return null;
   }
   const resolvedConformsTo =
-    conformsTo ??
-    (mediaType !== undefined && /sparql/i.test(mediaType)
-      ? new URL(SPARQL_PROTOCOL_URL)
-      : undefined);
+    conformsTo.length === 0 &&
+    mediaType !== undefined &&
+    /sparql/i.test(mediaType)
+      ? [new URL(SPARQL_PROTOCOL_URL)]
+      : conformsTo;
   const distribution = new Distribution(url, mediaType, resolvedConformsTo);
   if (compressFormat !== undefined) {
     distribution.compressFormat = compressFormat;
