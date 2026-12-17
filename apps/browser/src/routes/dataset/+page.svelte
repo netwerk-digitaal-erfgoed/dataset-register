@@ -143,10 +143,10 @@
 
   // What the status badge shows: a green check when usable, or when reachable
   // with validity not yet known (no applicable verdict – e.g. a SPARQL endpoint
-  // or a large dump); an amber warning when unusable; nothing when the register
-  // has never probed the distribution. Falling back to reachability for the
-  // 'unknown' case preserves the positive signal a reachable distribution had
-  // before validity was modelled.
+  // whose graph has data, or a large dump); an amber warning when unusable;
+  // nothing when the register has never probed the distribution. Falling back
+  // to reachability for the 'unknown' case preserves the positive signal a
+  // reachable distribution had before validity was modelled.
   type BadgeKind = 'usable' | 'reachable' | 'unusable' | 'none';
   function badgeKindFor(distribution: DistributionDetail): BadgeKind {
     const usability = usabilityForDistribution(distribution);
@@ -300,7 +300,7 @@
   // i.e. no still-valid RDF source remains that could account for a current
   // summary. Requiring `every` (not `some`) avoids falsely flagging a current
   // summary when one distribution is broken but another valid RDF source (e.g. a
-  // SPARQL endpoint, which never carries a validity verdict) is still present.
+  // SPARQL endpoint whose named graph has data) is still present.
   // When true, the Knowledge Graph is showing a summary from an earlier crawl, so
   // it is flagged outdated and the Linked data criterion is downgraded to a
   // warning rather than a clean pass. Reuses the same usability rollup (via

@@ -977,46 +977,107 @@ describe('DistributionProbeStage', () => {
     expect(stored.filter((record) => record !== null)).toHaveLength(1);
   });
 
-  it('records a SPARQL endpoint whose named graph is empty as reachable, without a validity measurement', async () => {
-    // The probe scopes its query to the graph with FROM and posts it to the
-    // access URL without default-graph-uri; an empty graph answers no bindings.
-    nock('https://example.org')
-      .post('/sparql', (body: Record<string, string>) =>
-        body.query.includes('FROM <https://example.org/graph>'),
-      )
-      .reply(200, '{"head": {"vars": []}, "results": {"bindings": []}}', {
-        'Content-Type': 'application/sparql-results+json',
-      });
-
-    const dataset = factory.dataset();
-    const datasetNode = factory.namedNode('https://example.org/d-empty-graph');
-    const distributionNode = factory.blankNode();
+  describe('SPARQL named graph', () => {
     const url = factory.namedNode(
       'https://example.org/sparql?default-graph-uri=https://example.org/graph',
     );
-    dataset.add(
-      factory.quad(datasetNode, dcat('distribution'), distributionNode),
-    );
-    dataset.add(factory.quad(distributionNode, dcat('accessURL'), url));
-    dataset.add(
-      factory.quad(
-        distributionNode,
-        dct('conformsTo'),
-        factory.namedNode('https://www.w3.org/TR/sparql11-protocol/'),
-      ),
-    );
 
-    const healthStore = new InMemoryHealthStore();
-    const validityStore = new InMemoryValidityStore();
-    const stage = new DistributionProbeStage({ healthStore, validityStore });
+    // The probe scopes its query to the graph with FROM and posts it to the
+    // access URL without default-graph-uri; an empty graph answers no bindings.
+    function replyToGraphQuery(bindings: string): void {
+      nock('https://example.org')
+        .post('/sparql', (body: Record<string, string>) =>
+          body.query.includes('FROM <https://example.org/graph>'),
+        )
+        .reply(
+          200,
+          `{"head": {"vars": []}, "results": {"bindings": ${bindings}}}`,
+          {
+            'Content-Type': 'application/sparql-results+json',
+          },
+        );
+    }
 
-    const quads = await stage.run(dataset);
+    function graphDataset(): ReturnType<typeof factory.dataset> {
+      const dataset = factory.dataset();
+      const datasetNode = factory.namedNode('https://example.org/d-graph');
+      const distributionNode = factory.blankNode();
+      dataset.add(
+        factory.quad(datasetNode, dcat('distribution'), distributionNode),
+      );
+      dataset.add(factory.quad(distributionNode, dcat('accessURL'), url));
+      dataset.add(
+        factory.quad(
+          distributionNode,
+          dct('conformsTo'),
+          factory.namedNode('https://www.w3.org/TR/sparql11-protocol/'),
+        ),
+      );
+      return dataset;
+    }
 
-    expect(quads).toHaveLength(0);
-    const stored = await healthStore.get(new URL(url.value));
-    expect(stored?.lastOutcome).toBeNull();
-    expect(stored?.consecutiveFailures).toBe(0);
-    expect(validityStore.quadsByUrl.has(url.value)).toBe(false);
+    it('records an empty graph as reachable, with an invalid (empty) validity measurement', async () => {
+      replyToGraphQuery('[]');
+      const healthStore = new InMemoryHealthStore();
+      const validityStore = new InMemoryValidityStore();
+      const stage = new DistributionProbeStage({ healthStore, validityStore });
+
+      const quads = await stage.run(graphDataset());
+
+      expect(quads).toHaveLength(0);
+      const stored = await healthStore.get(new URL(url.value));
+      expect(stored?.lastOutcome).toBeNull();
+      expect(stored?.consecutiveFailures).toBe(0);
+
+      const validityQuads = validityStore.quadsByUrl.get(url.value) ?? [];
+      const objectOf = (predicate: string) =>
+        validityQuads.find((quad) =>
+          quad.predicate.equals(factory.namedNode(predicate)),
+        )?.object.value;
+      expect(objectOf('http://www.w3.org/ns/dqv#value')).toBe('false');
+      expect(objectOf('https://def.nde.nl/failure#reason')).toBe(
+        'https://def.nde.nl/distribution-validity-failure#empty',
+      );
+      // Both rails carry the same fingerprint, so the staleness gate treats the
+      // verdict as current until the next probe replaces or clears it.
+      expect(objectOf('https://def.nde.nl/probe#sourceFingerprint')).toBe(
+        stored?.sourceFingerprint,
+      );
+      expect(stored?.sourceFingerprint).not.toBeNull();
+    });
+
+    it('clears the empty measurement once the graph has data', async () => {
+      replyToGraphQuery('[{}]');
+      const healthStore = new InMemoryHealthStore();
+      const validityStore = new InMemoryValidityStore();
+      // A measurement recorded on an earlier crawl, when the graph was empty.
+      validityStore.quadsByUrl.set(url.value, [
+        factory.quad(url, dcat('accessURL'), url),
+      ]);
+      const stage = new DistributionProbeStage({ healthStore, validityStore });
+
+      await stage.run(graphDataset());
+
+      expect(validityStore.quadsByUrl.has(url.value)).toBe(false);
+    });
+
+    it('emits one sh:Violation for an empty graph on the registration path', async () => {
+      replyToGraphQuery('[]');
+      const stage = new DistributionProbeStage();
+
+      const quads = await stage.run(graphDataset());
+
+      const violations = quads.filter(
+        (quad) =>
+          quad.predicate.equals(shacl('resultSeverity')) &&
+          quad.object.equals(shacl('Violation')),
+      );
+      expect(violations).toHaveLength(1);
+      const message = quads.find((quad) =>
+        quad.predicate.equals(shacl('resultMessage')),
+      );
+      expect(message?.object.value).toContain('This distribution is empty');
+    });
   });
 
   it('records an empty data-dump body as an invalid validity measurement, not a reachability failure', async () => {
