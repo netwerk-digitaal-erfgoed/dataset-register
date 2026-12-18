@@ -8,7 +8,10 @@ import type {
 } from '@rdfjs/types';
 import { Distribution } from '@lde/dataset';
 import { probeMany } from '@lde/distribution-probe';
-import { DataDumpProbeResult } from '@lde/distribution-probe';
+import {
+  DataDumpProbeResult,
+  SparqlProbeResult,
+} from '@lde/distribution-probe';
 import type { ProbeResultType } from '@lde/distribution-probe';
 import { probeResultToVerdict } from '@lde/distribution-health';
 import type { ValidityVerdict } from '@lde/distribution-health';
@@ -414,14 +417,13 @@ export class DistributionProbeStage {
       // The source-change fingerprint is the shared key across both rails: it is
       // recorded on the reachability health record and on the validity
       // measurement, so the staleness gate can match them by value.
-      const fingerprint = sourceFingerprint(distribution, result);
-      // Only data dumps get a validity verdict: a SPARQL distribution has no
-      // source fingerprint, so the staleness gate could never treat its verdict
-      // as fresh.
-      const validityVerdict =
-        result instanceof DataDumpProbeResult
-          ? probeResultToVerdict(result, fingerprint)
-          : null;
+      const fingerprint =
+        result instanceof SparqlProbeResult
+          ? SPARQL_FINGERPRINT
+          : sourceFingerprint(distribution, result);
+      const validityVerdict = hasValidityRail(result)
+        ? probeResultToVerdict(result, fingerprint)
+        : null;
 
       const probeUrl = canonicalProbeUrl(distribution.accessUrl);
 
@@ -448,8 +450,9 @@ export class DistributionProbeStage {
         // The validity rail is independent of the health-write dedup: a source can keep the same
         // reachability outcome and fingerprint (date|size) while its RDF body validity changes
         // (e.g. a Content-Type flip makes a dump unparseable). So the validity write is due on
-        // every probe, never gated on whether the health record is rewritten. A data dump without
-        // a verdict gets an empty measurement, which clears the stored one.
+        // every probe, never gated on whether the health record is rewritten. A data dump or
+        // SPARQL endpoint without a verdict gets an empty measurement, which clears the stored
+        // one – so a named graph that has since been filled no longer shows as empty.
         validityWrite:
           validityVerdict !== null
             ? {
@@ -460,7 +463,7 @@ export class DistributionProbeStage {
                   producer: this.producerAgent,
                 }),
               }
-            : result instanceof DataDumpProbeResult
+            : hasValidityRail(result)
               ? { accessUrl: probeUrl, quads: [] }
               : null,
       };
@@ -508,10 +511,10 @@ export class DistributionProbeStage {
    * invalid, per distribution attempted) in one update. No-op when no validity store is
    * configured (the registration API path, which instead emits a sh:Violation).
    * When a probe carried no validity signal (probeResultToVerdict returned
-   * null) the measurement is cleared for a data dump – so a verdict that
-   * disappears (e.g. a dump that grew past the parse limit or changed content
-   * type) does not leave a stale measurement behind – and skipped for anything
-   * else (a SPARQL endpoint or network failure never has a measurement).
+   * null) the measurement is cleared for a data dump or SPARQL endpoint – so a
+   * verdict that disappears (e.g. a dump that grew past the parse limit, or a
+   * named graph that was filled) does not leave a stale measurement behind –
+   * and skipped for a network failure, which never has a measurement.
    * Best-effort: a store failure is logged, never thrown, so the reachability
    * rail is unaffected.
    */
@@ -775,9 +778,32 @@ interface EvaluatedProbe {
   healthWrite: DistributionHealthRecord | null;
   /**
    * The validity measurement to write: the probe’s verdict, or no quads to clear the stored
-   * measurement of a data dump that produced none.
+   * measurement of a data dump or SPARQL endpoint that produced none.
    */
   validityWrite: DistributionValidityMeasurement | null;
+}
+
+/**
+ * The source fingerprint the register records for a SPARQL endpoint, on both
+ * rails. A live endpoint has no change signal, so `sourceFingerprint` gives
+ * `null`, which the staleness gate never treats as fresh. A constant makes the
+ * shallow verdict of the latest probe apply until the next one replaces or
+ * clears it, and stays stable so it does not defeat the health-write dedup.
+ * Only the register reads it; deep verdicts keep a `null` fingerprint and
+ * so never match.
+ */
+const SPARQL_FINGERPRINT = 'sparql';
+
+/**
+ * Whether a probe result has a validity measurement that each probe writes or
+ * clears: a data dump’s parsed body, or a SPARQL endpoint’s named graph.
+ */
+function hasValidityRail(
+  result: ProbeResultType,
+): result is DataDumpProbeResult | SparqlProbeResult {
+  return (
+    result instanceof DataDumpProbeResult || result instanceof SparqlProbeResult
+  );
 }
 
 function failedEvaluation(detail: string): EvaluatedProbe {
